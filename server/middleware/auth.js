@@ -27,6 +27,7 @@ async function authRequired(req, res, next) {
           _id: payload.id,
           full_name: payload.full_name,
           email: payload.email || "",
+          avatar: payload.avatar || "",
           auth_provider: payload.auth_provider || "local",
         };
         if (payload.phone) createData.phone = payload.phone;

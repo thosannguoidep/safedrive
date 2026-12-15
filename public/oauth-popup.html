@@ -3,124 +3,236 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Xác thực tài khoản — SafeDrive OAuth</title>
+  <title>Đăng nhập - Tài khoản Google</title>
   <link rel="stylesheet" href="css/oauth-popup.css">
 </head>
-<body>
-  <div class="oauth-window" id="oauth-window">
-    <div class="oauth-topbar" id="oauth-topbar"></div>
-    <div class="oauth-progress" id="oauth-progress"><div class="oauth-progress-bar"></div></div>
+<body class="theme-google">
+  <div class="oauth-stage">
+    <div class="oauth-window" id="oauth-window">
+      <div class="oauth-topbar" id="oauth-topbar"></div>
+      <div class="oauth-progress" id="oauth-progress"><div class="oauth-progress-bar"></div></div>
 
-    <div class="oauth-body">
-      <div class="oauth-brand-head" id="oauth-brand-head"></div>
+      <div class="oauth-body">
+        <!-- Cột trái (Chuẩn Google Material 3 accounts.google.com/v3/signin) -->
+        <div class="oauth-left-col">
+          <div class="oauth-brand-head" id="oauth-brand-head"></div>
 
-      <!-- Bước 0: Chọn tài khoản đã từng đăng nhập trên trình duyệt này (chỉ hiện khi có lịch sử thật) -->
-      <div class="oauth-step" id="step-chooser" style="display:none">
-        <div class="chooser-list" id="chooser-list"></div>
-        <button type="button" class="another-acc-btn" id="use-another-btn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
-          <span>Sử dụng một tài khoản khác</span>
-        </button>
-      </div>
-
-      <!-- Bước 1: Nhập Email / ID tài khoản -->
-      <div class="oauth-step" id="step-identifier">
-        <div class="floating-field">
-          <input type="email" id="idp-email" placeholder=" " autocomplete="email">
-          <label for="idp-email" id="idp-email-label">Email hoặc số điện thoại</label>
-        </div>
-        <p class="idp-hint" id="idp-step1-hint"></p>
-        <div class="idp-error" id="err-step1"></div>
-        <div class="oauth-actions">
-          <button type="button" class="idp-btn-ghost" id="cancel-popup-btn">Hủy</button>
-          <button type="button" class="idp-btn-primary" id="next-to-pw-btn">Tiếp theo</button>
-        </div>
-      </div>
-
-      <!-- Bước 2: Nhập Mật khẩu nhà cung cấp -->
-      <div class="oauth-step" id="step-password" style="display:none">
-        <button type="button" class="identity-pill" id="back-to-email-btn" title="Đổi tài khoản">
-          <span class="identity-avatar" id="pill-avatar">U</span>
-          <span id="pill-email"></span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-
-        <div class="floating-field">
-          <input type="password" id="idp-password" placeholder=" " autocomplete="current-password">
-          <label for="idp-password">Nhập mật khẩu của bạn</label>
-        </div>
-
-        <label class="show-pw-check">
-          <input type="checkbox" id="show-idp-pw">
-          <span>Hiện mật khẩu</span>
-        </label>
-
-        <div class="idp-error" id="err-step2"></div>
-        <div class="oauth-actions">
-          <button type="button" class="idp-btn-ghost" id="back-step1-btn">Quay lại</button>
-          <button type="button" class="idp-btn-primary" id="next-to-consent-btn">Tiếp theo</button>
-        </div>
-      </div>
-
-      <!-- Bước 3: Cấp quyền OAuth Consent sang SafeDrive -->
-      <div class="oauth-step" id="step-consent" style="display:none">
-        <div class="consent-connection">
-          <div class="consent-node" id="consent-idp-icon"></div>
-          <div class="consent-line">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          <!-- Thẻ thông tin nhà phát triển ứng dụng (hiện khi bấm vào tên ứng dụng SafeDrive giống Google thật) -->
+          <div class="rp-info-callout" id="rp-info-callout" style="display:none">
+            <strong>Thông tin ứng dụng đã xác minh</strong>
+            <span>SafeDrive yêu cầu xác thực OAuth 2.0 trên tên miền hiện tại của trung tâm đào tạo lái xe.</span>
           </div>
-          <div class="consent-node safedrive-node">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M4.2 16.5l5.6-3.2M19.8 16.5l-5.6-3.2"/></svg>
-          </div>
+
+          <!-- Chip tài khoản bo tròn nằm ở cột trái khi sang bước Mật khẩu & Cấp quyền -->
+          <button type="button" class="left-account-chip" id="left-account-chip" style="display:none" title="Đổi tài khoản">
+            <span class="identity-avatar" id="left-pill-avatar">U</span>
+            <span class="left-pill-text" id="left-pill-email"></span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
         </div>
 
-        <p class="consent-lead" id="consent-lead"></p>
-
-        <div class="consent-profile-edit">
-          <div class="floating-field" style="margin-bottom:12px">
-            <input type="text" id="consent-name" placeholder=" ">
-            <label for="consent-name">Tên hiển thị trên SafeDrive</label>
+        <!-- Cột phải: Nội dung tương tác từng bước -->
+        <div class="oauth-right-col">
+          <!-- Bước 0: Chọn tài khoản trên trình duyệt -->
+          <div class="oauth-step" id="step-chooser" style="display:none">
+            <div class="chooser-list" id="chooser-list"></div>
+            <button type="button" class="another-acc-btn" id="use-another-btn">
+              <span class="another-acc-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.6 5-5.5 8-5.5s6.2 1.9 8 5.5"/></svg>
+              </span>
+              <span>Sử dụng một tài khoản khác</span>
+            </button>
+            <p class="google-chooser-disclosure">
+              Trước khi sử dụng ứng dụng này, bạn có thể xem <span>Chính sách quyền riêng tư</span> và <span>Điều khoản dịch vụ</span> của SafeDrive.
+            </p>
           </div>
-          <div class="floating-field" style="margin-bottom:10px">
-            <input type="text" id="consent-phone" placeholder=" ">
-            <label for="consent-phone">Số điện thoại liên hệ (tùy chọn)</label>
-          </div>
-        </div>
 
-        <!-- Tùy chọn đặc trưng của Apple Sign-In: Chia sẻ Email / Ẩn Email -->
-        <div class="apple-relay-box" id="apple-relay-box" style="display:none">
-          <label class="relay-option">
-            <input type="radio" name="apple_email_mode" value="share" checked>
-            <div>
-              <strong>Chia sẻ Email của tôi</strong>
-              <span id="apple-real-email"></span>
+          <!-- Bước 1: Nhập Email hoặc số điện thoại -->
+          <div class="oauth-step" id="step-identifier">
+            <div class="step-main-area">
+              <div class="floating-field" id="field-wrap-email">
+                <input type="text" id="idp-email" placeholder=" " autocomplete="username" spellcheck="false">
+                <label for="idp-email" id="idp-email-label">Email hoặc số điện thoại</label>
+              </div>
+
+              <div class="idp-error" id="err-step1"></div>
+
+              <button type="button" class="google-text-link" id="forgot-email-btn">Bạn quên địa chỉ email?</button>
+              <div class="inline-helper-box" id="forgot-email-tip" style="display:none"></div>
+
+              <p class="idp-hint" id="idp-step1-hint"></p>
             </div>
-          </label>
-          <label class="relay-option">
-            <input type="radio" name="apple_email_mode" value="hide">
-            <div>
-              <strong>Ẩn Email của tôi</strong>
-              <span id="apple-relay-email">Chuyển tiếp tới hộp thư cá nhân</span>
+
+            <div class="oauth-actions">
+              <button type="button" class="idp-btn-ghost" id="secondary-step1-btn">Tạo tài khoản</button>
+              <div class="actions-right-group">
+                <button type="button" class="idp-btn-ghost non-google-cancel" id="cancel-popup-btn">Hủy</button>
+                <button type="button" class="idp-btn-primary" id="next-to-pw-btn">Tiếp theo</button>
+              </div>
             </div>
-          </label>
-        </div>
+          </div>
 
-        <p class="consent-privacy">
-          Bằng việc tiếp tục, nhà cung cấp sẽ chia sẻ tên và địa chỉ email xác thực của bạn để đăng nhập an toàn vào <strong>SafeDrive</strong>.
-        </p>
+          <!-- Bước 1B: Tạo Tài khoản Google mới ngay trong luồng OAuth -->
+          <div class="oauth-step" id="step-create-google" style="display:none">
+            <div class="step-main-area">
+              <div class="google-name-grid">
+                <div class="floating-field">
+                  <input type="text" id="new-g-lastname" placeholder=" " autocomplete="family-name">
+                  <label for="new-g-lastname">Họ</label>
+                </div>
+                <div class="floating-field">
+                  <input type="text" id="new-g-firstname" placeholder=" " autocomplete="given-name">
+                  <label for="new-g-firstname">Tên</label>
+                </div>
+              </div>
 
-        <div class="idp-error" id="err-step3"></div>
-        <div class="oauth-actions">
-          <button type="button" class="idp-btn-ghost" id="cancel-consent-btn">Hủy</button>
-          <button type="button" class="idp-btn-primary" id="confirm-consent-btn">Tiếp tục</button>
+              <div class="floating-field">
+                <input type="text" id="new-g-email" placeholder=" " autocomplete="off" spellcheck="false">
+                <label for="new-g-email">Tên người dùng (@gmail.com)</label>
+              </div>
+
+              <div class="floating-field">
+                <input type="password" id="new-g-password" placeholder=" " autocomplete="new-password">
+                <label for="new-g-password">Mật khẩu mới</label>
+              </div>
+
+              <div class="idp-error" id="err-create-google"></div>
+            </div>
+
+            <div class="oauth-actions">
+              <button type="button" class="idp-btn-ghost" id="back-from-create-btn">Đăng nhập tài khoản có sẵn</button>
+              <button type="button" class="idp-btn-primary" id="submit-create-google-btn">Tiếp theo</button>
+            </div>
+          </div>
+
+          <!-- Bước 2: Nhập Mật khẩu -->
+          <div class="oauth-step" id="step-password" style="display:none">
+            <div class="step-main-area">
+              <!-- Pill cho giao diện 1 cột của Apple / Facebook -->
+              <button type="button" class="identity-pill non-google-pill" id="back-to-email-btn" title="Đổi tài khoản">
+                <span class="identity-avatar" id="pill-avatar">U</span>
+                <span id="pill-email"></span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+
+              <div class="floating-field" id="field-wrap-pw">
+                <input type="password" id="idp-password" placeholder=" " autocomplete="current-password">
+                <label for="idp-password">Nhập mật khẩu của bạn</label>
+              </div>
+
+              <div class="idp-error" id="err-step2"></div>
+
+              <label class="show-pw-check">
+                <input type="checkbox" id="show-idp-pw">
+                <span>Hiện mật khẩu</span>
+              </label>
+
+              <div class="inline-helper-box" id="forgot-pw-tip" style="display:none"></div>
+            </div>
+
+            <div class="oauth-actions">
+              <button type="button" class="idp-btn-ghost" id="back-step1-btn">Bạn quên mật khẩu?</button>
+              <button type="button" class="idp-btn-primary" id="next-to-consent-btn">Tiếp theo</button>
+            </div>
+          </div>
+
+          <!-- Bước 3: Xác nhận đăng nhập OAuth 2.0 (1 chạm chuẩn Google / Apple / Facebook) -->
+          <div class="oauth-step" id="step-consent" style="display:none">
+            <div class="step-main-area">
+              <!-- Sơ đồ kết nối dành cho Apple & Facebook -->
+              <div class="consent-connection non-google-only">
+                <div class="consent-node" id="consent-idp-icon"></div>
+                <div class="consent-line">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                </div>
+                <div class="consent-node safedrive-node">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M4.2 16.5l5.6-3.2M19.8 16.5l-5.6-3.2"/></svg>
+                </div>
+              </div>
+
+              <!-- Màn hình xác nhận OAuth 2.0 chuẩn Google Material 3 (không bắt điền form giả) -->
+              <div class="google-consent-card google-only">
+                <div class="google-scope-item">
+                  <span class="scope-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b57d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.6 5-5.5 8-5.5s6.2 1.9 8 5.5"/></svg>
+                  </span>
+                  <div>
+                    <strong id="google-consent-name-preview">Tài khoản Google của bạn</strong>
+                    <span>Chia sẻ tên, địa chỉ email và ảnh hồ sơ với SafeDrive</span>
+                  </div>
+                </div>
+                <p class="google-consent-copy">
+                  Khi bạn tiếp tục, Google sẽ chia sẻ tên, địa chỉ email, lựa chọn ưu tiên về ngôn ngữ và ảnh hồ sơ của bạn với SafeDrive. Xem <span>Chính sách quyền riêng tư</span> và <span>Điều khoản dịch vụ</span> của SafeDrive.
+                </p>
+                <p class="google-consent-subcopy">
+                  Bạn có thể quản lý tính năng Đăng nhập bằng Google trong Tài khoản Google của mình bất kỳ lúc nào.
+                </p>
+              </div>
+
+              <p class="consent-lead non-google-only" id="consent-lead"></p>
+
+              <!-- Chỉ hiện cho Apple / Facebook khi chưa có tên -->
+              <div class="consent-profile-edit non-google-only" id="non-google-profile-fields">
+                <div class="floating-field" style="margin-bottom:12px">
+                  <input type="text" id="consent-name" placeholder=" ">
+                  <label for="consent-name">Tên hiển thị</label>
+                </div>
+              </div>
+
+              <!-- Tùy chọn đặc trưng của Apple Sign-In: Chia sẻ Email / Ẩn Email -->
+              <div class="apple-relay-box" id="apple-relay-box" style="display:none">
+                <label class="relay-option">
+                  <input type="radio" name="apple_email_mode" value="share" checked>
+                  <div>
+                    <strong>Chia sẻ Email của tôi</strong>
+                    <span id="apple-real-email"></span>
+                  </div>
+                </label>
+                <label class="relay-option">
+                  <input type="radio" name="apple_email_mode" value="hide">
+                  <div>
+                    <strong>Ẩn Email của tôi</strong>
+                    <span id="apple-relay-email">Chuyển tiếp tới hộp thư cá nhân</span>
+                  </div>
+                </label>
+              </div>
+
+              <p class="consent-privacy non-google-only">
+                Bằng việc tiếp tục, nhà cung cấp sẽ chia sẻ tên và địa chỉ email xác thực của bạn để đăng nhập an toàn vào <strong>SafeDrive</strong>.
+              </p>
+
+              <div class="idp-error" id="err-step3"></div>
+            </div>
+
+            <div class="oauth-actions consent-actions-bar">
+              <button type="button" class="idp-btn-tonal" id="cancel-consent-btn">Hủy</button>
+              <button type="button" class="idp-btn-primary" id="confirm-consent-btn">Tiếp tục</button>
+            </div>
+          </div>
         </div>
+      </div>
+
+      <!-- Footer nội bộ cho Apple / Facebook -->
+      <div class="oauth-footer non-google-only">
+        <span id="oauth-footer-brand">Bảo mật OAuth 2.0</span>
+        <span>Quyền riêng tư · Điều khoản</span>
       </div>
     </div>
 
-    <div class="oauth-footer">
-      <span id="oauth-footer-brand">Bảo mật OAuth 2.0</span>
-      <span>Quyền riêng tư · Điều khoản</span>
-    </div>
+    <!-- Thanh Footer bên ngoài khung trắng chuẩn accounts.google.com -->
+    <footer class="google-ext-footer google-only">
+      <div class="google-lang-wrap">
+        <select class="google-lang-select" id="google-lang-select" aria-label="Chọn ngôn ngữ">
+          <option value="vi" selected>Tiếng Việt</option>
+          <option value="en">English (United States)</option>
+        </select>
+      </div>
+      <div class="google-footer-links">
+        <a href="#help" onclick="return false">Trợ giúp</a>
+        <a href="#privacy" onclick="return false">Quyền riêng tư</a>
+        <a href="#terms" onclick="return false">Điều khoản</a>
+      </div>
+    </footer>
   </div>
 
   <script src="js/core/session.js"></script>

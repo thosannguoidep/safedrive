@@ -28,12 +28,15 @@ function renderHeader() {
   if (isStudent) {
     const subInfo = user.phone || user.email || "Tài khoản Học viên";
     const providerTag = PROVIDER_NAMES[user.auth_provider] || "Học viên";
+    const avatarHtml = user.avatar
+      ? `<img src="${escapeHtml(user.avatar)}" alt="" class="avatar-circle" style="object-fit:cover" referrerpolicy="no-referrer">`
+      : `<span class="avatar-circle">${escapeHtml(getInitials(user.full_name))}</span>`;
     authHtml = `
       <a href="my-schedule.html" class="nav-link ${active("my-schedule.html")}">Lịch học & Tiến độ</a>
       <span class="nav-divider"></span>
       <div class="user-menu-wrap" id="user-menu-wrap">
         <button type="button" class="user-menu-trigger" id="user-menu-btn" aria-expanded="false">
-          <span class="avatar-circle">${escapeHtml(getInitials(user.full_name))}</span>
+          ${avatarHtml}
           <span>${escapeHtml(user.full_name)}</span>
           ${CHEVRON_SVG}
         </button>

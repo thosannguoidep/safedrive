@@ -3,7 +3,7 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const Student = require("../models/Student");
 const User = require("../models/User");
-const { JWT_SECRET, JWT_EXPIRES_IN } = require("../config/env");
+const { JWT_SECRET, JWT_EXPIRES_IN, GOOGLE_CLIENT_ID } = require("../config/env");
 const { ROLES, USER_STATUS } = require("../constants");
 const { wrapController } = require("../utils/helpers");
 
@@ -22,6 +22,7 @@ function signStudentToken(student, rememberMe = true) {
       full_name: student.full_name,
       phone: student.phone || "",
       email: student.email || "",
+      avatar: student.avatar || "",
       auth_provider: student.auth_provider || "local",
     },
     rememberMe ? "30d" : "24h"
@@ -34,10 +35,91 @@ function formatStudentSession(student) {
     full_name: student.full_name,
     phone: student.phone || "",
     email: student.email || "",
+    avatar: student.avatar || "",
     auth_provider: student.auth_provider || "local",
     role: ROLES.STUDENT,
   };
 }
+
+// GET /api/auth/oauth-config  (Trả cấu hình Public Client ID cho Google Identity Services SDK)
+const oauthConfig = async (req, res) => {
+  res.json({
+    googleClientId: GOOGLE_CLIENT_ID || "",
+  });
+};
+
+// POST /api/auth/google  (Xác thực Token thật từ Google Identity Services accounts.google.com)
+const googleVerifyLogin = async (req, res) => {
+  const { access_token, credential } = req.body;
+  if (!access_token && !credential) {
+    return res.status(400).json({ message: "Thiếu mã xác thực từ Google" });
+  }
+
+  let googleProfile = null;
+
+  if (access_token) {
+    const gRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+      headers: { Authorization: `Bearer ${access_token}` },
+    });
+    if (!gRes.ok) {
+      return res.status(401).json({ message: "Token Google không hợp lệ hoặc đã hết hạn" });
+    }
+    googleProfile = await gRes.json();
+  } else if (credential) {
+    const gRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`
+    );
+    if (!gRes.ok) {
+      return res.status(401).json({ message: "ID Token Google không hợp lệ hoặc đã hết hạn" });
+    }
+    const info = await gRes.json();
+    if (GOOGLE_CLIENT_ID && info.aud !== GOOGLE_CLIENT_ID) {
+      return res.status(401).json({ message: "Google Client ID không khớp với ứng dụng" });
+    }
+    googleProfile = info;
+  }
+
+  if (!googleProfile || !googleProfile.email) {
+    return res.status(400).json({ message: "Không lấy được địa chỉ email từ tài khoản Google" });
+  }
+
+  const cleanEmail = String(googleProfile.email).trim().toLowerCase();
+  const cleanName = String(googleProfile.name || cleanEmail.split("@")[0]).trim();
+  const googleSub = String(googleProfile.sub || cleanEmail);
+  const picture = String(googleProfile.picture || "");
+
+  let student = await Student.findOne({
+    $or: [{ auth_provider: "google", provider_id: googleSub }, { email: cleanEmail }],
+  });
+
+  if (!student) {
+    student = await Student.create({
+      full_name: cleanName,
+      email: cleanEmail,
+      avatar: picture,
+      auth_provider: "google",
+      provider_id: googleSub,
+    });
+  } else {
+    let changed = false;
+    if (!student.provider_id) {
+      student.provider_id = googleSub;
+      changed = true;
+    }
+    if (picture && student.avatar !== picture) {
+      student.avatar = picture;
+      changed = true;
+    }
+    if (changed) await student.save();
+  }
+
+  const token = signStudentToken(student, true);
+  res.json({
+    message: "Đăng nhập Google thành công!",
+    token,
+    user: formatStudentSession(student),
+  });
+};
 
 const registerStudent = async (req, res) => {
   const { full_name, phone, email, password, id_card_no, address } = req.body;
@@ -112,7 +194,7 @@ const loginStudent = async (req, res) => {
 
 // POST /api/auth/social-login  (Xác thực OAuth qua Google, Apple, Facebook)
 const socialLoginStudent = async (req, res) => {
-  const { provider, email, full_name, phone, provider_id } = req.body;
+  const { provider, email, full_name, phone, provider_id, avatar } = req.body;
   const cleanProvider = String(provider || "").toLowerCase();
   if (!SOCIAL_PROVIDERS.includes(cleanProvider)) {
     return res.status(400).json({ message: "Phương thức đăng nhập không được hỗ trợ" });
@@ -122,6 +204,12 @@ const socialLoginStudent = async (req, res) => {
   let cleanName = String(full_name || "").trim();
   const cleanPhone = String(phone || "").trim();
   const cleanProviderId = String(provider_id || `${cleanProvider}:${cleanEmail}`).trim();
+  const rawAvatar = String(avatar || "").trim();
+  const cleanAvatar =
+    rawAvatar.length <= 2048 &&
+    (/^https:\/\//i.test(rawAvatar) || /^data:image\/svg\+xml[,;]/i.test(rawAvatar))
+      ? rawAvatar
+      : "";
 
   if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
     return res.status(400).json({ message: "Địa chỉ email xác thực không hợp lệ" });
@@ -159,6 +247,7 @@ const socialLoginStudent = async (req, res) => {
     const createPayload = {
       full_name: cleanName || "Học viên SafeDrive",
       email: cleanEmail,
+      avatar: cleanAvatar,
       auth_provider: cleanProvider,
       provider_id: cleanProviderId,
     };
@@ -168,6 +257,10 @@ const socialLoginStudent = async (req, res) => {
     let changed = false;
     if (!student.provider_id && cleanProviderId) {
       student.provider_id = cleanProviderId;
+      changed = true;
+    }
+    if (cleanAvatar && !student.avatar) {
+      student.avatar = cleanAvatar;
       changed = true;
     }
     if (cleanName && (!student.full_name || student.full_name === "Học viên SafeDrive")) {
@@ -310,8 +403,10 @@ const me = async (req, res) => {
 };
 
 module.exports = wrapController({
+  oauthConfig,
   registerStudent,
   loginStudent,
+  googleVerifyLogin,
   socialLoginStudent,
   requestPasswordReset,
   confirmPasswordReset,

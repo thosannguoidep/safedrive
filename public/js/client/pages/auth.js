@@ -95,9 +95,11 @@ document.querySelectorAll('input[type="password"]').forEach((inp) => {
   inp.addEventListener("blur", () => capsHint && capsHint.classList.remove("show"));
 });
 
-// ===== 3. Cửa sổ Popup OAuth 2.0 độc lập (Google · Apple · Facebook) + postMessage =====
+// ===== 3. Google Identity Services (accounts.google.com thật) + Cửa sổ Popup OAuth 2.0 =====
 let activePopup = null;
 let popupWatchTimer = null;
+let googleClientId = "";
+let googleTokenClient = null;
 const PROVIDER_TITLES = { google: "Google", apple: "Apple", facebook: "Facebook" };
 
 function resetSocialButtons() {
@@ -106,6 +108,76 @@ function resetSocialButtons() {
     if (btn._origHtml) btn.innerHTML = btn._origHtml;
   });
 }
+
+async function exchangeRealGoogleAuth(payload) {
+  const errEl = document.getElementById("error");
+  if (errEl) errEl.textContent = "";
+  try {
+    const data = await api("/auth/google", {
+      method: "POST",
+      body: payload,
+    });
+    Session.save(data.token, data.user, true);
+    finishAuthSuccess(data.message || "Đăng nhập Google thành công!");
+  } catch (ex) {
+    resetSocialButtons();
+    if (errEl) errEl.textContent = ex.message || "Xác thực Google không thành công";
+  }
+}
+
+function tryInitGoogleSdk() {
+  if (!googleClientId || !window.google || !window.google.accounts) return false;
+  if (!googleTokenClient && window.google.accounts.oauth2) {
+    googleTokenClient = window.google.accounts.oauth2.initTokenClient({
+      client_id: googleClientId,
+      scope: "openid email profile",
+      callback: (resp) => {
+        if (!resp || resp.error || !resp.access_token) {
+          resetSocialButtons();
+          return;
+        }
+        exchangeRealGoogleAuth({ access_token: resp.access_token });
+      },
+      error_callback: () => {
+        resetSocialButtons();
+      },
+    });
+  }
+  if (window.google.accounts.id && !window.__sdOneTapInit) {
+    window.__sdOneTapInit = true;
+    window.google.accounts.id.initialize({
+      client_id: googleClientId,
+      callback: (resp) => {
+        if (resp && resp.credential) {
+          exchangeRealGoogleAuth({ credential: resp.credential });
+        }
+      },
+      auto_select: false,
+      cancel_on_tap_outside: true,
+    });
+    window.google.accounts.id.prompt();
+  }
+  return Boolean(googleTokenClient);
+}
+
+// Kiểm tra cấu hình GOOGLE_CLIENT_ID từ máy chủ để tự động kích hoạt Google One Tap & Popup accounts.google.com thật
+(async function loadOAuthConfig() {
+  try {
+    const cfg = await api("/auth/oauth-config");
+    if (cfg && cfg.googleClientId) {
+      googleClientId = String(cfg.googleClientId).trim();
+      if (!tryInitGoogleSdk()) {
+        let attempts = 0;
+        const waitGsi = setInterval(() => {
+          attempts++;
+          if (tryInitGoogleSdk() || attempts > 25) clearInterval(waitGsi);
+        }, 200);
+      }
+    }
+  } catch (e) {
+    // Fallback sang cửa sổ OAuth chuẩn Material 3
+  }
+})();
 
 window.addEventListener("message", (event) => {
   if (event.origin !== location.origin || !event.data) return;
@@ -123,17 +195,25 @@ document.querySelectorAll("[data-social]").forEach((btn) => {
   btn._origHtml = btn.innerHTML;
   btn.addEventListener("click", () => {
     const provider = btn.dataset.social;
-    const targetReturn = safeRedirectTarget();
-    const popupUrl = `oauth-popup.html?provider=${encodeURIComponent(provider)}&return=${encodeURIComponent(targetReturn)}`;
-
-    const w = 460;
-    const h = 620;
-    const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - w) / 2));
-    const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - h) / 2));
 
     resetSocialButtons();
     btn.classList.add("is-loading");
     btn.innerHTML = `<span class="btn-spinner"></span><span>Đang kết nối ${PROVIDER_TITLES[provider] || ""}...</span>`;
+
+    // Nếu máy chủ đã cấu hình GOOGLE_CLIENT_ID, gọi thẳng cửa sổ OAuth thật của https://accounts.google.com
+    if (provider === "google" && googleClientId && tryInitGoogleSdk() && googleTokenClient) {
+      googleTokenClient.requestAccessToken({ prompt: "select_account" });
+      return;
+    }
+
+    const targetReturn = safeRedirectTarget();
+    const popupUrl = `oauth-popup.html?provider=${encodeURIComponent(provider)}&return=${encodeURIComponent(targetReturn)}`;
+
+    // Google Material 3 chuẩn accounts.google.com dùng bố cục ngang 2 cột rộng rãi
+    const w = provider === "google" ? 860 : 460;
+    const h = provider === "google" ? 560 : 620;
+    const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - w) / 2));
+    const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - h) / 2));
 
     activePopup = window.open(
       popupUrl,
