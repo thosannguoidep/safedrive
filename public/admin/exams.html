@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý lịch thi sát hạch - SafeDrive Admin</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <div class="topbar" id="topbar"></div>
+    <div class="content">
+      <div class="card" id="create-exam-card">
+        <h2>Tạo lịch thi mới</h2>
+        <div class="form-row">
+          <div class="form-group"><label>Khóa học *</label><select id="e-course"></select></div>
+          <div class="form-group"><label>Loại kỳ thi *</label>
+            <select id="e-type">
+              <option value="theory">Thi Lý thuyết</option>
+              <option value="practice">Thi Sát hạch thực hành</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Ngày thi *</label><input type="date" id="e-date"></div>
+          <div class="form-group"><label>Địa điểm thi *</label><input type="text" id="e-location" placeholder="VD: Trung tâm sát hạch Hải Phòng"></div>
+        </div>
+        <div class="error-text" id="e-error"></div>
+        <button class="btn btn-orange" id="e-save">+ Tạo lịch thi</button>
+      </div>
+
+      <div class="card">
+        <h2>Danh sách lịch thi</h2>
+        <div class="toolbar">
+          <select id="filter-course"><option value="">Tất cả khóa học</option></select>
+        </div>
+        <div class="table-wrap"><table class="data" id="table"></table></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/core/session.js"></script>
+  <script src="../js/core/http.js"></script>
+  <script src="../js/core/format.js"></script>
+  <script src="../js/core/ui.js"></script>
+  <script src="../js/admin/layout.js"></script>
+  <script src="../js/admin/pages/exams.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chi tiết khóa học — SafeDrive</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/client.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <div class="page-head">
+    <div class="container">
+      <h1 id="course-title">Chi tiết khóa học</h1>
+      <p id="course-sub"></p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container two-col">
+      <div>
+        <div class="panel">
+          <h2>Giới thiệu chương trình đào tạo</h2>
+          <p id="course-desc" style="color:var(--text-secondary);line-height:1.75">Đang tải...</p>
+        </div>
+
+        <div class="panel">
+          <h2>Đánh giá thực tế từ học viên</h2>
+          <div id="review-list"></div>
+          <div id="review-form-box"></div>
+        </div>
+      </div>
+
+      <aside class="panel sticky-aside">
+        <h2>Thông tin tuyển sinh</h2>
+        <ul class="info-list" id="course-info"></ul>
+        <div class="price-block" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+          <span class="price-label">Học phí trọn gói</span>
+          <div class="price" id="course-price"></div>
+        </div>
+        <button class="btn btn-block" id="enroll-now-btn" style="margin-bottom:10px">Đăng ký khóa học ngay</button>
+        <button class="btn btn-light btn-block" id="add-cart-btn">+ Thêm vào giỏ đăng ký</button>
+      </aside>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="js/core/session.js"></script>
+  <script src="js/core/http.js"></script>
+  <script src="js/core/format.js"></script>
+  <script src="js/core/ui.js"></script>
+  <script src="js/client/cart-store.js"></script>
+  <script src="js/client/layout.js"></script>
+  <script src="js/client/pages/course-detail.js"></script>
+</body>
+</html>

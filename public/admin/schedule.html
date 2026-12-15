@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xếp lịch dạy thực hành - SafeDrive Admin</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <div class="topbar" id="topbar"></div>
+    <div class="content">
+      <div class="card" id="create-schedule-card">
+        <h2>Tạo lịch dạy mới</h2>
+        <div class="form-row">
+          <div class="form-group"><label>Giáo viên *</label><select id="s-instructor"></select></div>
+          <div class="form-group"><label>Học viên *</label><select id="s-student"></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Khóa học *</label><select id="s-course"></select></div>
+          <div class="form-group"><label>Xe tập lái</label><select id="s-vehicle"></select></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Ngày *</label><input type="date" id="s-date"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Bắt đầu *</label><input type="time" id="s-start" value="07:00"></div>
+            <div class="form-group"><label>Kết thúc *</label><input type="time" id="s-end" value="09:00"></div>
+          </div>
+        </div>
+        <div class="form-group"><label>Ghi chú</label><input type="text" id="s-note"></div>
+        <div class="error-text" id="s-error"></div>
+        <button class="btn btn-orange" id="s-save">Tạo lịch dạy</button>
+      </div>
+
+      <div class="card">
+        <h2>Danh sách lịch dạy</h2>
+        <div class="toolbar"><label>Lọc theo ngày: <input type="date" id="filter-date"></label>
+          <button class="btn btn-light btn-sm" id="clear-filter">Bỏ lọc</button></div>
+        <div class="table-wrap"><table class="data" id="table"></table></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/core/session.js"></script>
+  <script src="../js/core/http.js"></script>
+  <script src="../js/core/format.js"></script>
+  <script src="../js/core/ui.js"></script>
+  <script src="../js/admin/layout.js"></script>
+  <script src="../js/admin/pages/schedule.js"></script>
+</body>
+</html>

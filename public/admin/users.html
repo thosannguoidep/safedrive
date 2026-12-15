@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý tài khoản - SafeDrive Admin</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <div class="topbar" id="topbar"></div>
+    <div class="content">
+      <div class="toolbar">
+        <span class="spacer"></span>
+        <button class="btn btn-orange" id="add-btn">+ Thêm tài khoản nhân sự</button>
+      </div>
+      <div class="card"><div class="table-wrap"><table class="data" id="table"></table></div></div>
+
+      <div class="modal" id="modal">
+        <div class="modal-box">
+          <h3>Thêm tài khoản</h3>
+          <div class="form-group"><label>Họ tên *</label><input type="text" id="u-name"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Tên đăng nhập *</label><input type="text" id="u-username"></div>
+            <div class="form-group"><label>Mật khẩu *</label><input type="password" id="u-password"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Số điện thoại</label><input type="text" id="u-phone"></div>
+            <div class="form-group"><label>Vai trò</label>
+              <select id="u-role"><option value="instructor">Giáo viên/HLV</option><option value="admin">Quản trị viên</option><option value="auditor">Kiểm toán viên</option></select>
+            </div>
+          </div>
+          <div class="error-text" id="form-error"></div>
+          <div class="modal-actions">
+            <button class="btn btn-light" id="cancel-btn">Hủy</button>
+            <button class="btn" id="save-btn">Tạo tài khoản</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal" id="pw-modal">
+        <div class="modal-box">
+          <h3>Đặt lại mật khẩu nhân sự</h3>
+          <p id="pw-info" style="margin-bottom:12px;font-size:14px"></p>
+          <div class="form-group">
+            <label>Mật khẩu mới *</label>
+            <input type="password" id="pw-new" placeholder="Tối thiểu 6 ký tự">
+          </div>
+          <div class="error-text" id="pw-error"></div>
+          <div class="modal-actions">
+            <button class="btn btn-light" id="pw-cancel">Hủy</button>
+            <button class="btn btn-orange" id="pw-save">Cập nhật mật khẩu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/core/session.js"></script>
+  <script src="../js/core/http.js"></script>
+  <script src="../js/core/format.js"></script>
+  <script src="../js/core/ui.js"></script>
+  <script src="../js/admin/layout.js"></script>
+  <script src="../js/admin/pages/users.js"></script>
+</body>
+</html>

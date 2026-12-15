@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giỏ đăng ký khóa học — SafeDrive</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/client.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <div class="page-head">
+    <div class="container">
+      <h1>Giỏ đăng ký khóa học</h1>
+      <p>Kiểm tra danh sách khóa học và chọn phương thức đóng học phí phù hợp</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container two-col">
+      <div class="panel">
+        <h2>Khóa học đã chọn</h2>
+        <div id="cart-items"></div>
+      </div>
+
+      <aside class="panel sticky-aside">
+        <h2>Xác nhận đăng ký</h2>
+        <div class="cart-total"><span>Tổng học phí</span><span id="cart-total">0 đ</span></div>
+        <div class="form-group">
+          <label for="payment-method">Hình thức đóng học phí dự kiến</label>
+          <select id="payment-method">
+            <option value="cash">Tiền mặt trực tiếp tại trung tâm</option>
+            <option value="bank_transfer">Chuyển khoản ngân hàng</option>
+          </select>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6">
+          Sau khi gửi đăng ký, hệ thống sẽ giữ chỗ ngay và tạo hồ sơ ở trạng thái <strong>Chờ xử lý</strong>. Bạn có thể đóng học phí theo đợt và theo dõi biên lai trực tuyến.
+        </p>
+        <div class="error-text" id="cart-error"></div>
+        <button class="btn btn-block" id="checkout-btn">Xác nhận đăng ký khóa học</button>
+      </aside>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="js/core/session.js"></script>
+  <script src="js/core/http.js"></script>
+  <script src="js/core/format.js"></script>
+  <script src="js/core/ui.js"></script>
+  <script src="js/client/cart-store.js"></script>
+  <script src="js/client/layout.js"></script>
+  <script src="js/client/pages/cart.js"></script>
+</body>
+</html>

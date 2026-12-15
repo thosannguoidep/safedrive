@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Học viên & học phí - SafeDrive Admin</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <div class="topbar" id="topbar"></div>
+    <div class="content">
+      <div class="toolbar">
+        <input type="text" id="search" placeholder="Tìm học viên theo tên / SĐT...">
+        <label><input type="checkbox" id="debt-only"> Chỉ hiển thị học viên còn nợ</label>
+      </div>
+      <div class="card">
+        <h2>Đơn đăng ký & công nợ học phí</h2>
+        <div class="table-wrap"><table class="data" id="enroll-table"></table></div>
+      </div>
+      <div class="card">
+        <h2>Danh sách học viên</h2>
+        <div class="table-wrap"><table class="data" id="student-table"></table></div>
+      </div>
+
+      <div class="modal" id="pay-modal">
+        <div class="modal-box">
+          <h3>Thu học phí</h3>
+          <p id="pay-info" style="margin-bottom:12px"></p>
+          <div class="form-group"><label>Số tiền thu (đ) *</label><input type="number" id="p-amount" min="1"></div>
+          <div class="form-group"><label>Hình thức</label>
+            <select id="p-method"><option value="cash">Tiền mặt</option><option value="bank_transfer">Chuyển khoản</option></select>
+          </div>
+          <div class="form-group"><label>Ghi chú</label><input type="text" id="p-note"></div>
+          <div class="error-text" id="pay-error"></div>
+          <div class="modal-actions">
+            <button class="btn btn-light" id="pay-cancel">Hủy</button>
+            <button class="btn btn-success" id="pay-save">Xác nhận thu</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal" id="hist-modal">
+        <div class="modal-box">
+          <h3>Lịch sử đóng học phí</h3>
+          <div id="hist-body"></div>
+          <div class="modal-actions"><button class="btn btn-light" id="hist-close">Đóng</button></div>
+        </div>
+      </div>
+
+      <div class="modal" id="res-modal">
+        <div class="modal-box">
+          <h3>Cập nhật kết quả thi sát hạch</h3>
+          <div class="form-group"><label>Kết quả</label>
+            <select id="r-result">
+              <option value="in_progress">Đang học</option>
+              <option value="passed">Đã đạt</option>
+              <option value="failed">Chưa đạt</option>
+            </select>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-light" id="res-cancel">Hủy</button>
+            <button class="btn" id="res-save">Lưu</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal" id="stu-modal">
+        <div class="modal-box">
+          <h3>Cập nhật hồ sơ học viên</h3>
+          <div class="form-row">
+            <div class="form-group"><label>Họ và tên *</label><input type="text" id="st-name"></div>
+            <div class="form-group"><label>Số điện thoại *</label><input type="text" id="st-phone"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Số CCCD</label><input type="text" id="st-cccd"></div>
+            <div class="form-group"><label>Email</label><input type="email" id="st-email"></div>
+          </div>
+          <div class="form-group"><label>Địa chỉ</label><input type="text" id="st-address"></div>
+          <div class="form-group">
+            <label>Đặt lại mật khẩu mới (để trống nếu giữ nguyên)</label>
+            <input type="password" id="st-password" placeholder="Tối thiểu 6 ký tự">
+          </div>
+          <div class="error-text" id="stu-error"></div>
+          <div class="modal-actions">
+            <button class="btn btn-light" id="stu-cancel">Hủy</button>
+            <button class="btn" id="stu-save">Lưu hồ sơ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/core/session.js"></script>
+  <script src="../js/core/http.js"></script>
+  <script src="../js/core/format.js"></script>
+  <script src="../js/core/ui.js"></script>
+  <script src="../js/admin/layout.js"></script>
+  <script src="../js/admin/pages/students.js"></script>
+</body>
+</html>

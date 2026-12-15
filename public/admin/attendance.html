@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Điểm danh buổi thực hành - SafeDrive Admin</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <div class="topbar" id="topbar"></div>
+    <div class="content">
+      <div class="toolbar">
+        <label>Ngày: <input type="date" id="a-date"></label>
+        <span id="a-hint" style="color:var(--muted)"></span>
+      </div>
+      <div class="card"><div class="table-wrap"><table class="data" id="table"></table></div></div>
+
+      <div class="modal" id="att-modal">
+        <div class="modal-box">
+          <h3>Ghi nhận giờ thực hành</h3>
+          <p id="att-info" style="margin-bottom:12px"></p>
+          <div class="form-group"><label>Số giờ thực hành *</label><input type="number" id="h-hours" min="0.5" step="0.5" value="2"></div>
+          <div class="form-group"><label>Ghi chú buổi học</label><input type="text" id="h-note" placeholder="VD: Tập lùi chuồng, lên dốc"></div>
+          <div class="error-text" id="att-error"></div>
+          <div class="modal-actions">
+            <button class="btn btn-light" id="att-cancel">Hủy</button>
+            <button class="btn btn-success" id="att-save">Xác nhận điểm danh</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/core/session.js"></script>
+  <script src="../js/core/http.js"></script>
+  <script src="../js/core/format.js"></script>
+  <script src="../js/core/ui.js"></script>
+  <script src="../js/admin/layout.js"></script>
+  <script src="../js/admin/pages/attendance.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khóa học - SafeDrive</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/client.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <div class="page-head">
+    <div class="container">
+      <h1>Danh sách khóa học</h1>
+      <p>Tìm kiếm khóa học theo tên hoặc hạng bằng lái</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="filter-bar">
+        <input type="text" id="keyword" placeholder="Nhập tên khóa học...">
+        <select id="license">
+          <option value="">Tất cả hạng bằng</option>
+          <option value="B1">B1</option>
+          <option value="B2">B2</option>
+          <option value="C">C</option>
+        </select>
+        <button class="btn btn-primary" id="search-btn">Tìm kiếm</button>
+      </div>
+      <div class="course-grid" id="course-list"></div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="js/core/session.js"></script>
+  <script src="js/core/http.js"></script>
+  <script src="js/core/format.js"></script>
+  <script src="js/core/ui.js"></script>
+  <script src="js/client/cart-store.js"></script>
+  <script src="js/client/layout.js"></script>
+  <script src="js/client/components/course-card.js"></script>
+  <script src="js/client/pages/courses.js"></script>
+</body>
+</html>

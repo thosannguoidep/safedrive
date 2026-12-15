@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lịch học của tôi - SafeDrive</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/client.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <div class="page-head">
+    <div class="container page-head-flex">
+      <div>
+        <h1>Lịch học & tiến độ của tôi</h1>
+        <p>Theo dõi khóa học đã đăng ký, học phí, lịch thực hành, lịch thi và số giờ đã học</p>
+      </div>
+      <button class="btn btn-outline" id="open-profile-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Hồ sơ & Đổi mật khẩu
+      </button>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="panel">
+        <h2>Khóa học đã đăng ký</h2>
+        <div class="table-wrap"><table class="data" id="enroll-table"></table></div>
+      </div>
+
+      <div class="panel">
+        <h2>Tiến độ giờ thực hành theo khóa học</h2>
+        <div id="progress-box"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Lịch học thực hành</h2>
+        <div class="table-wrap"><table class="data" id="schedule-table"></table></div>
+      </div>
+
+      <div class="panel">
+        <h2>Lịch thi sát hạch</h2>
+        <div class="table-wrap"><table class="data" id="exam-table"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal cập nhật hồ sơ cá nhân & đổi mật khẩu -->
+  <div class="modal" id="profile-modal">
+    <div class="modal-box">
+      <h3>Cập nhật hồ sơ học viên</h3>
+      <div class="form-group">
+        <label for="pf-name">Họ và tên *</label>
+        <input type="text" id="pf-name">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pf-phone">Số điện thoại (tài khoản)</label>
+          <input type="text" id="pf-phone" disabled>
+        </div>
+        <div class="form-group">
+          <label for="pf-cccd">Số CCCD</label>
+          <input type="text" id="pf-cccd">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pf-email">Email</label>
+          <input type="email" id="pf-email">
+        </div>
+        <div class="form-group">
+          <label for="pf-address">Địa chỉ</label>
+          <input type="text" id="pf-address">
+        </div>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Đổi mật khẩu (để trống nếu không muốn đổi):</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pf-cur-pw">Mật khẩu hiện tại</label>
+          <input type="password" id="pf-cur-pw">
+        </div>
+        <div class="form-group">
+          <label for="pf-new-pw">Mật khẩu mới</label>
+          <input type="password" id="pf-new-pw" placeholder="Tối thiểu 6 ký tự">
+        </div>
+      </div>
+      <div class="error-text" id="pf-error"></div>
+      <div class="modal-actions">
+        <button class="btn btn-light" id="pf-cancel">Đóng</button>
+        <button class="btn btn-primary" id="pf-save">Lưu thay đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal xem lịch sử biên lai đóng học phí theo từng đợt -->
+  <div class="modal" id="pay-hist-modal">
+    <div class="modal-box">
+      <h3>Lịch sử biên lai đóng học phí</h3>
+      <p id="ph-course-name" style="margin-bottom:12px;font-size:14px;color:var(--text-secondary)"></p>
+      <div id="ph-body"></div>
+      <div class="modal-actions">
+        <button class="btn btn-light" id="ph-close">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+
+  <script src="js/core/session.js"></script>
+  <script src="js/core/http.js"></script>
+  <script src="js/core/format.js"></script>
+  <script src="js/core/ui.js"></script>
+  <script src="js/client/cart-store.js"></script>
+  <script src="js/client/layout.js"></script>
+  <script src="js/client/pages/my-schedule.js"></script>
+</body>
+</html>

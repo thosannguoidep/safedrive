@@ -1,0 +1,226 @@
+const user = initAdmin("audit", "Kiểm toán - Đối soát công nợ");
+const isAuditor = user && user.role === "auditor";
+const isAdmin = user && user.role === "admin";
+let issueLabels = {};
+let items = [];
+let auditingId = null;
+let reconcilingId = null;
+
+if (user && isAuditor) {
+  document.getElementById("readonly-note").innerHTML =
+    "Chế độ <strong>Kiểm toán độc lập</strong>: Bạn chỉ đọc dữ liệu nghiệp vụ và ghi nhận kết luận đối soát (không trực tiếp sửa số liệu học phí).";
+}
+
+const methodLabel = { cash: "Tiền mặt", bank_transfer: "Chuyển khoản" };
+
+function auditBadge(a) {
+  if (!a) return '<span class="badge badge-warn">Chưa kiểm toán</span>';
+  return a.conclusion === "ok"
+    ? '<span class="badge badge-success">Hợp lệ</span>'
+    : '<span class="badge badge-danger">Bất thường</span>';
+}
+
+async function loadSummary() {
+  try {
+    const s = await api("/audit/summary");
+    issueLabels = s.issueLabels;
+    document.getElementById("stats").innerHTML = `
+      <div class="stat"><div class="label">Tổng đơn đăng ký</div><div class="value">${s.totalEnrollments}</div></div>
+      <div class="stat orange"><div class="label">Đã kiểm toán / Chưa</div><div class="value">${s.auditedCount} / ${s.notAuditedCount}</div></div>
+      <div class="stat red"><div class="label">Đơn bất thường</div><div class="value">${s.flaggedCount}</div></div>
+      <div class="stat green"><div class="label">Công nợ còn lại</div><div class="value">${formatMoney(s.totalDebt)}</div></div>`;
+
+    const diffStyle = s.difference !== 0 ? ' style="color:var(--danger)"' : "";
+    document.getElementById("reconcile-box").innerHTML = `
+      <div class="legend-row"><span>Tổng học phí phải thu</span><strong>${formatMoney(s.totalFee)}</strong></div>
+      <div class="legend-row"><span>Tổng "đã đóng" ghi trên đơn</span><strong>${formatMoney(s.recordedPaid)}</strong></div>
+      <div class="legend-row"><span>Tổng phiếu thu thực tế</span><strong>${formatMoney(s.receiptsTotal)}</strong></div>
+      <div class="legend-row"><span>Chênh lệch (đơn − phiếu thu)</span><strong${diffStyle}>${formatMoney(s.difference)}</strong></div>
+      ${s.byMethod
+        .map((m) => `<div class="legend-row"><span>Thu bằng ${methodLabel[m.method] || m.method} (${m.count} phiếu)</span><strong>${formatMoney(m.total)}</strong></div>`)
+        .join("")}`;
+
+    const keys = Object.keys(s.issueCount);
+    document.getElementById("issue-box").innerHTML = keys.length
+      ? keys
+          .map((k) => `<div class="legend-row"><span>${escapeHtml(s.issueLabels[k] || k)}</span><strong>${s.issueCount[k]}</strong></div>`)
+          .join("")
+      : '<div class="empty">Không phát hiện bất thường nào.</div>';
+  } catch (err) {
+    handleAdminError(err);
+  }
+}
+
+async function loadLedger() {
+  const params = new URLSearchParams();
+  if (document.getElementById("issue-only").checked) params.set("issueOnly", "true");
+  if (document.getElementById("not-audited").checked) params.set("notAudited", "true");
+  const kw = document.getElementById("search").value.trim();
+  if (kw) params.set("keyword", kw);
+  try {
+    const data = await api("/audit/ledger?" + params.toString());
+    issueLabels = data.issueLabels;
+    items = data.items;
+    const table = document.getElementById("ledger-table");
+    if (!items.length) {
+      table.innerHTML = '<tr><td colspan="9" class="empty">Không có đơn đăng ký phù hợp.</td></tr>';
+      return;
+    }
+    table.innerHTML =
+      "<tr><th>Học viên</th><th>Khóa học</th><th>Học phí</th><th>Đã đóng (đơn)</th><th>Tổng phiếu thu</th><th>Còn nợ</th><th>Đối soát & Giải trình</th><th>Kiểm toán</th><th>Thao tác</th></tr>" +
+      items
+        .map((x) => {
+          const issuesHtml = x.issues.length
+            ? x.issues.map((i) => `<div style="margin-bottom:3px"><span class="badge badge-danger">${escapeHtml(issueLabels[i] || i)}</span></div>`).join("")
+            : '<span class="badge badge-success">Khớp chứng từ</span>';
+          const reconcileHtml = x.reconcile_note
+            ? `<div style="margin-top:4px;font-size:12px;color:var(--muted)">Giải trình Admin: <em>${escapeHtml(x.reconcile_note)}</em></div>`
+            : "";
+          const mismatch = x.paid_amount !== x.payments_sum;
+          const canReconcile = isAdmin && (mismatch || x.issues.includes("status_conflict"));
+          return `<tr${x.issues.length ? ' style="background:#fff7f5"' : ""}>
+            <td><strong>${escapeHtml(x.student ? x.student.full_name : "")}</strong><br><small>${escapeHtml(x.student ? x.student.phone : "")}</small></td>
+            <td>${escapeHtml(x.course ? x.course.name : "")}</td>
+            <td>${formatMoney(x.total_fee)}</td>
+            <td>${formatMoney(x.paid_amount)}</td>
+            <td${mismatch ? ' style="color:var(--danger);font-weight:700"' : ""}>${formatMoney(x.payments_sum)}<br><small>${x.payment_count} phiếu</small></td>
+            <td>${x.debt > 0 ? formatMoney(x.debt) : "0 đ"}</td>
+            <td>${issuesHtml}${reconcileHtml}</td>
+            <td>${auditBadge(x.last_audit)}${x.last_audit ? `<br><small>${escapeHtml(x.last_audit.auditor)} · ${formatDate(x.last_audit.at)}</small>` : ""}</td>
+            <td>
+              ${isAuditor ? `<button class="btn btn-sm btn-success" data-audit="${x._id}">Ghi nhận</button>` : ""}
+              ${canReconcile ? `<button class="btn btn-sm btn-orange" data-reconcile="${x._id}">Đồng bộ</button>` : ""}
+              <button class="btn btn-sm btn-light" data-hist="${x._id}">Lịch sử</button>
+            </td></tr>`;
+        })
+        .join("");
+
+    table.querySelectorAll("[data-audit]").forEach((b) => b.addEventListener("click", () => openAudit(b.dataset.audit)));
+    table.querySelectorAll("[data-reconcile]").forEach((b) => b.addEventListener("click", () => openReconcile(b.dataset.reconcile)));
+    table.querySelectorAll("[data-hist]").forEach((b) => b.addEventListener("click", () => openHistory(b.dataset.hist)));
+  } catch (err) {
+    handleAdminError(err);
+  }
+}
+
+function openAudit(id) {
+  const x = items.find((i) => i._id === id);
+  if (!x) return;
+  auditingId = id;
+  document.getElementById("audit-info").innerHTML =
+    `<strong>${escapeHtml(x.student ? x.student.full_name : "")}</strong> - ${escapeHtml(x.course ? x.course.name : "")}<br>` +
+    `Học phí ${formatMoney(x.total_fee)} · Đơn ghi đã đóng ${formatMoney(x.paid_amount)} · Tổng phiếu thu ${formatMoney(x.payments_sum)}`;
+  document.getElementById("a-conclusion").value = x.issues.length ? "flagged" : "ok";
+  document.getElementById("a-note").value = x.issues.length
+    ? x.issues.map((i) => issueLabels[i]).join("; ")
+    : x.reconcile_note
+    ? "Đã đối chiếu sau khi Admin điều chỉnh đồng bộ theo phiếu thu."
+    : "";
+  document.getElementById("audit-error").textContent = "";
+  openModal("audit-modal");
+}
+
+function openReconcile(id) {
+  const x = items.find((i) => i._id === id);
+  if (!x) return;
+  reconcilingId = id;
+  document.getElementById("rec-info").innerHTML =
+    `Đơn của <strong>${escapeHtml(x.student ? x.student.full_name : "")}</strong> (${escapeHtml(x.course ? x.course.name : "")}) đang ghi đã đóng <strong>${formatMoney(x.paid_amount)}</strong> nhưng tổng phiếu thu thực tế là <strong style="color:var(--primary)">${formatMoney(x.payments_sum)}</strong>.<br>` +
+    `Hệ thống sẽ đồng bộ số đã đóng trên đơn về đúng <strong>${formatMoney(x.payments_sum)}</strong> để Kiểm toán viên hậu kiểm.`;
+  document.getElementById("rec-reason").value = x.reconcile_note || "";
+  document.getElementById("rec-error").textContent = "";
+  openModal("reconcile-modal");
+}
+
+async function openHistory(id) {
+  try {
+    const list = await api("/audit/records?enrollment_id=" + id);
+    const table = document.getElementById("hist-table");
+    table.innerHTML = list.length
+      ? "<tr><th>Thời gian</th><th>Kiểm toán viên</th><th>Kết luận</th><th>Ghi chú</th></tr>" +
+        list
+          .map(
+            (r) => `<tr>
+              <td>${formatDate(r.createdAt)}</td>
+              <td>${escapeHtml(r.auditor_id ? r.auditor_id.full_name : "")}</td>
+              <td>${r.conclusion === "ok" ? '<span class="badge badge-success">Hợp lệ</span>' : '<span class="badge badge-danger">Bất thường</span>'}</td>
+              <td>${escapeHtml(r.note)}</td></tr>`
+          )
+          .join("")
+      : '<tr><td colspan="4" class="empty">Đơn này chưa có kết luận kiểm toán.</td></tr>';
+    openModal("hist-modal");
+  } catch (err) {
+    handleAdminError(err);
+  }
+}
+
+document.getElementById("audit-cancel").addEventListener("click", () => closeModal("audit-modal"));
+document.getElementById("hist-close").addEventListener("click", () => closeModal("hist-modal"));
+document.getElementById("rec-cancel").addEventListener("click", () => closeModal("reconcile-modal"));
+
+document.getElementById("rec-save").addEventListener("click", async () => {
+  const err = document.getElementById("rec-error");
+  err.textContent = "";
+  const reason = document.getElementById("rec-reason").value.trim();
+  if (!reason) {
+    err.textContent = "Vui lòng nhập lý do giải trình điều chỉnh";
+    return;
+  }
+  try {
+    await api("/enrollments/" + reconcilingId + "/reconcile", { method: "PUT", body: { reason } });
+    closeModal("reconcile-modal");
+    toast("Đã đồng bộ công nợ khớp phiếu thu thực tế", "success");
+    loadSummary();
+    loadLedger();
+  } catch (e) {
+    err.textContent = e.message;
+  }
+});
+
+document.getElementById("audit-save").addEventListener("click", async () => {
+  const err = document.getElementById("audit-error");
+  const conclusion = document.getElementById("a-conclusion").value;
+  const note = document.getElementById("a-note").value.trim();
+  if (conclusion === "flagged" && !note) {
+    err.textContent = "Vui lòng nhập ghi chú khi đánh dấu bất thường";
+    return;
+  }
+  try {
+    await api("/audit/records", { method: "POST", body: { enrollment_id: auditingId, conclusion, note } });
+    closeModal("audit-modal");
+    toast("Đã ghi nhận kết luận kiểm toán", "success");
+    loadSummary();
+    loadLedger();
+  } catch (e) {
+    err.textContent = e.message;
+  }
+});
+
+["issue-only", "not-audited"].forEach((id) => document.getElementById(id).addEventListener("change", loadLedger));
+document.getElementById("search").addEventListener("input", loadLedger);
+
+document.getElementById("export-btn").addEventListener("click", async () => {
+  if (typeof XLSX === "undefined") {
+    toast("Không tải được thư viện XLSX (cần kết nối Internet)", "error");
+    return;
+  }
+  try {
+    const rows = await api("/audit/export");
+    if (!rows.length) {
+      toast("Chưa có dữ liệu để xuất", "error");
+      return;
+    }
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "DoiSoatCongNo");
+    XLSX.writeFile(wb, "bao-cao-doi-soat-safedrive.xlsx");
+    toast("Đã xuất file Excel", "success");
+  } catch (err) {
+    handleAdminError(err);
+  }
+});
+
+if (user) {
+  loadSummary();
+  loadLedger();
+}

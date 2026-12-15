@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý khóa học - SafeDrive Admin</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <div class="topbar" id="topbar"></div>
+    <div class="content">
+      <div class="toolbar">
+        <input type="text" id="search" placeholder="Tìm theo tên khóa học...">
+        <span class="spacer"></span>
+        <button class="btn btn-orange" id="add-btn">+ Thêm khóa học</button>
+      </div>
+      <div class="card"><div class="table-wrap"><table class="data" id="table"></table></div></div>
+
+      <div class="modal" id="modal">
+        <div class="modal-box">
+          <h3 id="modal-title">Thêm khóa học</h3>
+          <div class="form-group"><label>Tên khóa học *</label><input type="text" id="f-name"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Danh mục *</label><select id="f-category"></select></div>
+            <div class="form-group"><label>Hạng bằng *</label><input type="text" id="f-license" placeholder="B1, B2, C..."></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Học phí (đ) *</label><input type="number" id="f-fee" min="0"></div>
+            <div class="form-group"><label>Số học viên tối đa</label><input type="number" id="f-max" min="1" value="30"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Giờ lý thuyết *</label><input type="number" id="f-theory" min="0"></div>
+            <div class="form-group"><label>Giờ thực hành *</label><input type="number" id="f-practice" min="0"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Ngày khai giảng</label><input type="date" id="f-start"></div>
+            <div class="form-group"><label>Trạng thái</label>
+              <select id="f-status"><option value="open">Đang tuyển sinh</option><option value="closed">Đã đóng</option></select>
+            </div>
+          </div>
+          <div class="form-group"><label>Mô tả</label><textarea id="f-desc" rows="3"></textarea></div>
+          <div class="error-text" id="form-error"></div>
+          <div class="modal-actions">
+            <button class="btn btn-light" id="cancel-btn">Hủy</button>
+            <button class="btn" id="save-btn">Lưu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/core/session.js"></script>
+  <script src="../js/core/http.js"></script>
+  <script src="../js/core/format.js"></script>
+  <script src="../js/core/ui.js"></script>
+  <script src="../js/admin/layout.js"></script>
+  <script src="../js/admin/pages/courses.js"></script>
+</body>
+</html>

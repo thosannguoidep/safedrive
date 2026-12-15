@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yêu cầu tư vấn liên hệ - SafeDrive Admin</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <div class="topbar" id="topbar"></div>
+    <div class="content">
+      <div class="toolbar">
+        <select id="filter-status">
+          <option value="">Tất cả trạng thái</option>
+          <option value="new">Chưa liên hệ</option>
+          <option value="contacted">Đã tư vấn</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="table-wrap"><table class="data" id="table"></table></div>
+      </div>
+
+      <div class="modal" id="note-modal">
+        <div class="modal-box">
+          <h3>Cập nhật tư vấn khách hàng</h3>
+          <p id="c-info" style="margin-bottom:12px"></p>
+          <div class="form-group">
+            <label>Trạng thái</label>
+            <select id="c-status">
+              <option value="contacted">Đã tư vấn</option>
+              <option value="new">Chưa liên hệ</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ghi chú kết quả tư vấn</label>
+            <textarea id="c-note" rows="3" placeholder="VD: Khách hẹn thứ 7 qua nộp hồ sơ B2"></textarea>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-light" id="c-cancel">Hủy</button>
+            <button class="btn btn-success" id="c-save">Lưu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/core/session.js"></script>
+  <script src="../js/core/http.js"></script>
+  <script src="../js/core/format.js"></script>
+  <script src="../js/core/ui.js"></script>
+  <script src="../js/admin/layout.js"></script>
+  <script src="../js/admin/pages/contacts.js"></script>
+</body>
+</html>

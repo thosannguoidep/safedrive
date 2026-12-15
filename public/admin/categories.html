@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danh mục hạng bằng - SafeDrive Admin</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <div class="topbar" id="topbar"></div>
+    <div class="content">
+      <div class="toolbar">
+        <span class="spacer"></span>
+        <button class="btn btn-orange" id="add-btn">+ Thêm danh mục</button>
+      </div>
+      <div class="card"><div class="table-wrap"><table class="data" id="table"></table></div></div>
+
+      <div class="modal" id="modal">
+        <div class="modal-box">
+          <h3 id="modal-title">Thêm danh mục</h3>
+          <div class="form-group"><label>Tên danh mục *</label><input type="text" id="f-name" placeholder="VD: Hạng B2"></div>
+          <div class="form-group"><label>Mô tả</label><textarea id="f-desc" rows="3"></textarea></div>
+          <div class="error-text" id="form-error"></div>
+          <div class="modal-actions">
+            <button class="btn btn-light" id="cancel-btn">Hủy</button>
+            <button class="btn" id="save-btn">Lưu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/core/session.js"></script>
+  <script src="../js/core/http.js"></script>
+  <script src="../js/core/format.js"></script>
+  <script src="../js/core/ui.js"></script>
+  <script src="../js/admin/layout.js"></script>
+  <script src="../js/admin/pages/categories.js"></script>
+</body>
+</html>

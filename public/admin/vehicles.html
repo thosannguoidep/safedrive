@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý xe tập lái - SafeDrive Admin</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <div class="topbar" id="topbar"></div>
+    <div class="content">
+      <div class="toolbar">
+        <span class="spacer"></span>
+        <button class="btn btn-orange" id="add-btn">+ Thêm xe</button>
+      </div>
+      <div class="card"><div class="table-wrap"><table class="data" id="table"></table></div></div>
+
+      <div class="modal" id="modal">
+        <div class="modal-box">
+          <h3 id="modal-title">Thêm xe tập lái</h3>
+          <div class="form-group"><label>Biển số *</label><input type="text" id="f-plate"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Loại xe *</label>
+              <select id="f-type"><option>Số sàn</option><option>Số tự động</option><option>Xe tải</option></select>
+            </div>
+            <div class="form-group"><label>Hạng bằng</label><input type="text" id="f-license" value="B1"></div>
+          </div>
+          <div class="form-group"><label>Tình trạng</label>
+            <select id="f-status">
+              <option value="available">Sẵn sàng</option>
+              <option value="in_use">Đang sử dụng</option>
+              <option value="maintenance">Đang bảo dưỡng</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Ghi chú / bảo dưỡng</label><input type="text" id="f-note"></div>
+          <div class="error-text" id="form-error"></div>
+          <div class="modal-actions">
+            <button class="btn btn-light" id="cancel-btn">Hủy</button>
+            <button class="btn" id="save-btn">Lưu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/core/session.js"></script>
+  <script src="../js/core/http.js"></script>
+  <script src="../js/core/format.js"></script>
+  <script src="../js/core/ui.js"></script>
+  <script src="../js/admin/layout.js"></script>
+  <script src="../js/admin/pages/vehicles.js"></script>
+</body>
+</html>

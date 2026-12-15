@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Liên hệ - SafeDrive</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/client.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <div class="page-head">
+    <div class="container">
+      <h1>Liên hệ tư vấn</h1>
+      <p>Để lại thông tin, trung tâm sẽ liên hệ lại trong thời gian sớm nhất</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container two-col">
+      <div class="panel">
+        <h2>Gửi yêu cầu tư vấn</h2>
+        <div class="form-group"><label for="c-name">Họ và tên *</label><input type="text" id="c-name" placeholder="Nhập họ và tên"></div>
+        <div class="form-group"><label for="c-phone">Số điện thoại *</label><input type="text" id="c-phone" placeholder="VD: 0912345678"></div>
+        <div class="form-group"><label for="c-msg">Nội dung cần tư vấn</label><textarea id="c-msg" rows="4" placeholder="VD: Tư vấn khóa B2 học buổi tối..."></textarea></div>
+        <div class="error-text" id="c-error"></div>
+        <button class="btn" id="c-send">Gửi yêu cầu</button>
+      </div>
+      <div class="panel">
+        <h2>Thông tin trung tâm</h2>
+        <ul class="info-list">
+          <li><span>Hotline</span><strong>0900 000 000</strong></li>
+          <li><span>Email</span><strong>contact@safedrive.vn</strong></li>
+          <li><span>Địa chỉ</span><strong>Hải Phòng</strong></li>
+          <li><span>Giờ làm việc</span><strong>7:30 - 17:30</strong></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="js/core/session.js"></script>
+  <script src="js/core/http.js"></script>
+  <script src="js/core/format.js"></script>
+  <script src="js/core/ui.js"></script>
+  <script src="js/client/cart-store.js"></script>
+  <script src="js/client/layout.js"></script>
+  <script src="js/client/pages/contact.js"></script>
+</body>
+</html>

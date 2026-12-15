@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sổ thu học phí - SafeDrive Admin</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <div class="topbar" id="topbar"></div>
+    <div class="content">
+      <div class="toolbar">
+        <label>Từ ngày <input type="date" id="f-from"></label>
+        <label>Đến ngày <input type="date" id="f-to"></label>
+        <select id="f-method">
+          <option value="">Tất cả hình thức</option>
+          <option value="cash">Tiền mặt</option>
+          <option value="bank_transfer">Chuyển khoản</option>
+        </select>
+        <button class="btn" id="filter-btn">Lọc</button>
+        <button class="btn btn-light" id="reset-btn">Xóa lọc</button>
+        <span class="spacer"></span>
+        <button class="btn btn-success" id="export-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          Xuất sổ thu (Excel)
+        </button>
+      </div>
+
+      <div class="stat-grid" id="stats"></div>
+
+      <div class="card">
+        <h2>Danh sách phiếu thu học phí</h2>
+        <div class="table-wrap"><table class="data" id="pay-table"></table></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/core/session.js"></script>
+  <script src="../js/core/http.js"></script>
+  <script src="../js/core/format.js"></script>
+  <script src="../js/core/ui.js"></script>
+  <script src="../js/admin/layout.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="../js/admin/pages/audit-payments.js"></script>
+</body>
+</html>

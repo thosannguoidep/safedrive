@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký tài khoản Học viên — SafeDrive</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/client.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="auth-page-wrap">
+    <div class="auth-shell">
+      <aside class="auth-aside">
+        <div>
+          <div class="auth-aside-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+            Đăng ký Học viên Mới
+          </div>
+          <h2>Tạo hồ sơ học lái xe chỉ trong 60 giây</h2>
+          <p>Bạn có thể khởi tạo nhanh bằng tài khoản Google, Apple, Facebook hoặc điền hồ sơ trực tiếp để trung tâm sắp xếp lịch học sớm nhất.</p>
+
+          <ul class="auth-perks">
+            <li>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Không phát sinh phụ phí ẩn ngoài học phí niêm yết</span>
+            </li>
+            <li>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Tự động hủy đơn miễn phí khi đang ở trạng thái chờ xử lý</span>
+            </li>
+            <li>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Nhận thông báo lịch thi lý thuyết & sát hạch trực tuyến</span>
+            </li>
+          </ul>
+        </div>
+        <div class="auth-aside-foot">
+          Đã có tài khoản? <a href="login.html" style="color:#fff;font-weight:600">Chuyển sang Đăng nhập →</a>
+        </div>
+      </aside>
+
+      <div class="auth-box">
+        <div class="auth-header">
+          <h1>Tạo tài khoản Học viên</h1>
+          <p class="auth-sub">Đăng ký nhanh bằng mạng xã hội hoặc điền thông tin cá nhân</p>
+        </div>
+
+        <div class="auth-notice" id="auth-notice" style="display:none"></div>
+
+        <!-- 3 Nút Đăng ký / Đăng nhập nhanh: Google · Apple · Facebook -->
+        <div class="social-auth-stack">
+          <button type="button" class="social-btn" data-social="google">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.54-5.17 3.54-8.97z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+            </svg>
+            <span>Tiếp tục với Google</span>
+          </button>
+
+          <button type="button" class="social-btn" data-social="apple">
+            <svg viewBox="0 0 24 24" fill="#000000" aria-hidden="true">
+              <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.53 4.08zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+            </svg>
+            <span>Tiếp tục với Apple</span>
+          </button>
+
+          <button type="button" class="social-btn" data-social="facebook">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="12" fill="#1877F2"/>
+              <path fill="#FFFFFF" d="M16.67 15.47l.53-3.47h-3.33V9.75c0-.95.46-1.88 1.96-1.88h1.52V4.92s-1.38-.24-2.69-.24c-2.75 0-4.54 1.66-4.54 4.68V12H7.07v3.47h3.05v8.39a12.1 12.1 0 0 0 3.75 0v-8.39h2.8z"/>
+            </svg>
+            <span>Tiếp tục bằng Facebook</span>
+          </button>
+        </div>
+
+        <div class="auth-divider"><span>hoặc đăng ký bằng số điện thoại</span></div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="full_name">Họ và tên *</label>
+            <input type="text" id="full_name" placeholder="Nguyễn Văn A">
+          </div>
+          <div class="form-group">
+            <label for="phone">Số điện thoại *</label>
+            <input type="text" id="phone" placeholder="09xxxxxxxx">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="email@example.com">
+          </div>
+          <div class="form-group">
+            <label for="id_card_no">Số CCCD</label>
+            <input type="text" id="id_card_no" placeholder="12 chữ số CCCD">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="address">Địa chỉ liên hệ</label>
+          <input type="text" id="address" placeholder="Quận/Huyện, Tỉnh/Thành phố">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="password">Mật khẩu *</label>
+            <div class="pw-field">
+              <input type="password" id="password" placeholder="Tối thiểu 6 ký tự">
+              <button type="button" class="pw-toggle" data-toggle-pw="password" aria-label="Hiện/ẩn mật khẩu">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="password2">Nhập lại mật khẩu *</label>
+            <div class="pw-field">
+              <input type="password" id="password2" placeholder="Xác nhận mật khẩu">
+              <button type="button" class="pw-toggle" data-toggle-pw="password2" aria-label="Hiện/ẩn mật khẩu">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="error-text" id="error"></div>
+        <button class="btn btn-block" style="padding:12px" id="register-btn">Hoàn tất đăng ký</button>
+        <p class="alt">Đã có tài khoản? <a href="login.html">Đăng nhập ngay</a></p>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/core/session.js"></script>
+  <script src="js/core/http.js"></script>
+  <script src="js/core/format.js"></script>
+  <script src="js/core/ui.js"></script>
+  <script src="js/client/cart-store.js"></script>
+  <script src="js/client/layout.js"></script>
+  <script src="js/client/pages/auth.js"></script>
+</body>
+</html>
