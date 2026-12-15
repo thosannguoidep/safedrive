@@ -1,7 +1,10 @@
-// Luồng xác thực OAuth 2.0 chuẩn Google Material 3 (accounts.google.com/v3/signin) + Apple & Facebook
+// Cửa sổ OAuth cho Apple & Facebook (Riêng Google sử dụng 100% Google OAuth 2.0 API thật tại accounts.google.com)
 const params = new URLSearchParams(location.search);
-const rawProvider = (params.get("provider") || "google").toLowerCase();
-const provider = ["google", "apple", "facebook"].includes(rawProvider) ? rawProvider : "google";
+const rawProvider = (params.get("provider") || "").toLowerCase();
+if (!["apple", "facebook"].includes(rawProvider)) {
+  location.replace("login.html");
+}
+const provider = ["apple", "facebook"].includes(rawProvider) ? rawProvider : "apple";
 const returnUrl = params.get("return") || "index.html";
 
 const ERROR_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>`;

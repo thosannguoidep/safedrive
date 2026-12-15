@@ -95,10 +95,12 @@ document.querySelectorAll('input[type="password"]').forEach((inp) => {
   inp.addEventListener("blur", () => capsHint && capsHint.classList.remove("show"));
 });
 
-// ===== 3. Google Identity Services (accounts.google.com thật) + Cửa sổ Popup OAuth 2.0 =====
+// ===== 3. Google OAuth 2.0 API Thật 100% (accounts.google.com — Không mô phỏng) =====
 let activePopup = null;
 let popupWatchTimer = null;
 let googleClientId = "";
+let hasGoogleSecret = false;
+let oauthConfigLoaded = false;
 let googleTokenClient = null;
 const PROVIDER_TITLES = { google: "Google", apple: "Apple", facebook: "Facebook" };
 
@@ -107,6 +109,21 @@ function resetSocialButtons() {
     btn.classList.remove("is-loading");
     if (btn._origHtml) btn.innerHTML = btn._origHtml;
   });
+}
+
+function showGoogleConfigRequiredNotice() {
+  const origin = location.origin;
+  const redirectUri = `${origin}/api/auth/google/callback`;
+  const box = document.getElementById("auth-notice");
+  if (box) {
+    box.style.display = "block";
+    box.innerHTML =
+      `<strong>Cần kết nối khóa Google Cloud OAuth 2.0 (GOOGLE_CLIENT_ID):</strong><br>` +
+      `Chế độ mô phỏng Google đã được tắt để chỉ sử dụng Google OAuth 2.0 thật từ <code>accounts.google.com</code>.<br>` +
+      `• Authorized JavaScript origin: <code>${escapeHtml(origin)}</code><br>` +
+      `• Authorized redirect URI: <code>${escapeHtml(redirectUri)}</code>`;
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 }
 
 async function exchangeRealGoogleAuth(payload) {
@@ -160,13 +177,13 @@ function tryInitGoogleSdk() {
   return Boolean(googleTokenClient);
 }
 
-// Kiểm tra cấu hình GOOGLE_CLIENT_ID từ máy chủ để tự động kích hoạt Google One Tap & Popup accounts.google.com thật
-(async function loadOAuthConfig() {
+const oauthConfigPromise = (async function loadOAuthConfig() {
   try {
     const cfg = await api("/auth/oauth-config");
-    if (cfg && cfg.googleClientId) {
-      googleClientId = String(cfg.googleClientId).trim();
-      if (!tryInitGoogleSdk()) {
+    if (cfg) {
+      googleClientId = String(cfg.googleClientId || "").trim();
+      hasGoogleSecret = Boolean(cfg.hasGoogleSecret);
+      if (googleClientId && !tryInitGoogleSdk()) {
         let attempts = 0;
         const waitGsi = setInterval(() => {
           attempts++;
@@ -175,7 +192,9 @@ function tryInitGoogleSdk() {
       }
     }
   } catch (e) {
-    // Fallback sang cửa sổ OAuth chuẩn Material 3
+    // ignore
+  } finally {
+    oauthConfigLoaded = true;
   }
 })();
 
@@ -185,56 +204,85 @@ window.addEventListener("message", (event) => {
     clearInterval(popupWatchTimer);
     Session.save(event.data.token, event.data.user, true);
     finishAuthSuccess(event.data.message);
+  } else if (event.data.type === "SAFEDRIVE_OAUTH_ERROR") {
+    clearInterval(popupWatchTimer);
+    resetSocialButtons();
+    const errEl = document.getElementById("error");
+    if (errEl) errEl.textContent = event.data.message || "Đăng nhập Google không thành công";
   } else if (event.data.type === "SAFEDRIVE_OAUTH_CANCEL") {
     clearInterval(popupWatchTimer);
     resetSocialButtons();
   }
 });
 
+function openCenteredWindow(url, w, h) {
+  const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - w) / 2));
+  const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - h) / 2));
+  const win = window.open(
+    url,
+    "SafeDriveOAuthWindow",
+    `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`
+  );
+  if (!win || win.closed || typeof win.closed === "undefined") {
+    location.href = url;
+    return null;
+  }
+  win.focus();
+  clearInterval(popupWatchTimer);
+  popupWatchTimer = setInterval(() => {
+    if (!win || win.closed) {
+      clearInterval(popupWatchTimer);
+      resetSocialButtons();
+    }
+  }, 450);
+  return win;
+}
+
 document.querySelectorAll("[data-social]").forEach((btn) => {
   btn._origHtml = btn.innerHTML;
-  btn.addEventListener("click", () => {
+  btn.addEventListener("click", async () => {
     const provider = btn.dataset.social;
+    const targetReturn = safeRedirectTarget();
 
     resetSocialButtons();
     btn.classList.add("is-loading");
     btn.innerHTML = `<span class="btn-spinner"></span><span>Đang kết nối ${PROVIDER_TITLES[provider] || ""}...</span>`;
 
-    // Nếu máy chủ đã cấu hình GOOGLE_CLIENT_ID, gọi thẳng cửa sổ OAuth thật của https://accounts.google.com
-    if (provider === "google" && googleClientId && tryInitGoogleSdk() && googleTokenClient) {
-      googleTokenClient.requestAccessToken({ prompt: "select_account" });
-      return;
-    }
+    if (provider === "google") {
+      if (!oauthConfigLoaded) await oauthConfigPromise;
 
-    const targetReturn = safeRedirectTarget();
-    const popupUrl = `oauth-popup.html?provider=${encodeURIComponent(provider)}&return=${encodeURIComponent(targetReturn)}`;
-
-    // Google Material 3 chuẩn accounts.google.com dùng bố cục ngang 2 cột rộng rãi
-    const w = provider === "google" ? 860 : 460;
-    const h = provider === "google" ? 560 : 620;
-    const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - w) / 2));
-    const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - h) / 2));
-
-    activePopup = window.open(
-      popupUrl,
-      "SafeDriveOAuthWindow",
-      `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`
-    );
-
-    // Nếu trình duyệt di động chặn popup thì chuyển hướng toàn trang giống OAuth Redirect thật
-    if (!activePopup || activePopup.closed || typeof activePopup.closed === "undefined") {
-      location.href = popupUrl;
-      return;
-    }
-
-    activePopup.focus();
-    clearInterval(popupWatchTimer);
-    popupWatchTimer = setInterval(() => {
-      if (!activePopup || activePopup.closed) {
-        clearInterval(popupWatchTimer);
+      // Chưa cấu hình GOOGLE_CLIENT_ID -> Báo rõ thông số Google Cloud Console (tuyệt đối không mở popup mô phỏng)
+      if (!googleClientId) {
         resetSocialButtons();
+        showGoogleConfigRequiredNotice();
+        return;
       }
-    }, 450);
+
+      // Ưu tiên 1: Nếu có đủ GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET -> Luồng Authorization Code chuẩn tới accounts.google.com/o/oauth2/v2/auth
+      if (hasGoogleSecret) {
+        const startUrl = `/api/auth/google/start?mode=popup&return=${encodeURIComponent(targetReturn)}`;
+        activePopup = openCenteredWindow(startUrl, 520, 640);
+        return;
+      }
+
+      // Ưu tiên 2: Chỉ cần GOOGLE_CLIENT_ID -> Gọi Google Identity Services SDK thật (accounts.google.com/gsi/client)
+      if (tryInitGoogleSdk() && googleTokenClient) {
+        googleTokenClient.requestAccessToken({ prompt: "select_account" });
+        return;
+      }
+
+      resetSocialButtons();
+      const errEl = document.getElementById("error");
+      if (errEl) {
+        errEl.textContent =
+          "Trình duyệt chưa tải được SDK từ accounts.google.com (kiểm tra trình chặn quảng cáo hoặc kết nối mạng).";
+      }
+      return;
+    }
+
+    // Apple / Facebook
+    const popupUrl = `oauth-popup.html?provider=${encodeURIComponent(provider)}&return=${encodeURIComponent(targetReturn)}`;
+    activePopup = openCenteredWindow(popupUrl, 460, 620);
   });
 });
 

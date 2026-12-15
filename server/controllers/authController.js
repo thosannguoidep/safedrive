@@ -3,12 +3,59 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const Student = require("../models/Student");
 const User = require("../models/User");
-const { JWT_SECRET, JWT_EXPIRES_IN, GOOGLE_CLIENT_ID } = require("../config/env");
+const { JWT_SECRET, JWT_EXPIRES_IN, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = require("../config/env");
 const { ROLES, USER_STATUS } = require("../constants");
 const { wrapController } = require("../utils/helpers");
 
-const SOCIAL_PROVIDERS = ["google", "apple", "facebook"];
+const SOCIAL_PROVIDERS = ["apple", "facebook"];
 const PROVIDER_LABELS = { google: "Google", apple: "Apple", facebook: "Facebook" };
+
+function resolveBaseOrigin(req) {
+  const protoHeader = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim();
+  const proto = protoHeader || req.protocol || "http";
+  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "localhost:3000")
+    .split(",")[0]
+    .trim();
+  return `${proto}://${host}`;
+}
+
+function sanitizeReturnPath(raw) {
+  const s = String(raw || "").trim();
+  return /^[a-zA-Z0-9_-]+\.html(\?[a-zA-Z0-9=&._%-]*)?$/.test(s) ? s : "index.html";
+}
+
+async function upsertGoogleStudent(googleProfile) {
+  const cleanEmail = String(googleProfile.email || "").trim().toLowerCase();
+  const cleanName = String(googleProfile.name || cleanEmail.split("@")[0]).trim();
+  const googleSub = String(googleProfile.sub || cleanEmail);
+  const picture = String(googleProfile.picture || "");
+
+  let student = await Student.findOne({
+    $or: [{ auth_provider: "google", provider_id: googleSub }, { email: cleanEmail }],
+  });
+
+  if (!student) {
+    student = await Student.create({
+      full_name: cleanName,
+      email: cleanEmail,
+      avatar: picture,
+      auth_provider: "google",
+      provider_id: googleSub,
+    });
+  } else {
+    let changed = false;
+    if (!student.provider_id) {
+      student.provider_id = googleSub;
+      changed = true;
+    }
+    if (picture && student.avatar !== picture) {
+      student.avatar = picture;
+      changed = true;
+    }
+    if (changed) await student.save();
+  }
+  return student;
+}
 
 function sign(payload, expiresIn = JWT_EXPIRES_IN) {
   return jwt.sign(payload, JWT_SECRET, { expiresIn });
@@ -41,28 +88,176 @@ function formatStudentSession(student) {
   };
 }
 
-// GET /api/auth/oauth-config  (Trả cấu hình Public Client ID cho Google Identity Services SDK)
+// GET /api/auth/oauth-config  (Trả cấu hình Google OAuth 2.0 thật từ máy chủ)
 const oauthConfig = async (req, res) => {
+  const origin = resolveBaseOrigin(req);
   res.json({
     googleClientId: GOOGLE_CLIENT_ID || "",
+    hasGoogleSecret: Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET),
+    authorizedOrigin: origin,
+    redirectUri: `${origin}/api/auth/google/callback`,
   });
 };
 
-// POST /api/auth/google  (Xác thực Token thật từ Google Identity Services accounts.google.com)
+// GET /api/auth/google/start  (Chuyển hướng chuẩn OAuth 2.0 Authorization Code tới https://accounts.google.com/o/oauth2/v2/auth)
+const googleRedirectStart = async (req, res) => {
+  if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
+    return res.status(503).json({
+      message: "Máy chủ chưa cấu hình GOOGLE_CLIENT_ID và GOOGLE_CLIENT_SECRET từ Google Cloud Console.",
+    });
+  }
+
+  const origin = resolveBaseOrigin(req);
+  const redirectUri = `${origin}/api/auth/google/callback`;
+  const returnTo = sanitizeReturnPath(req.query.return);
+  const mode = req.query.mode === "popup" ? "popup" : "redirect";
+
+  const stateToken = jwt.sign(
+    { purpose: "google_oauth_state", returnTo, mode, nonce: crypto.randomBytes(8).toString("hex") },
+    JWT_SECRET,
+    { expiresIn: "10m" }
+  );
+
+  const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  authUrl.searchParams.set("client_id", GOOGLE_CLIENT_ID);
+  authUrl.searchParams.set("redirect_uri", redirectUri);
+  authUrl.searchParams.set("response_type", "code");
+  authUrl.searchParams.set("scope", "openid email profile");
+  authUrl.searchParams.set("prompt", "select_account");
+  authUrl.searchParams.set("state", stateToken);
+
+  res.redirect(authUrl.toString());
+};
+
+// GET /api/auth/google/callback  (Nhận Authorization Code thật từ Google -> đổi Token tại oauth2.googleapis.com/token)
+const googleRedirectCallback = async (req, res) => {
+  const { code, state, error } = req.query;
+  const origin = resolveBaseOrigin(req);
+
+  const sendBridgeHtml = (payload) => {
+    const safeJson = JSON.stringify(payload).replace(/</g, "\\u003c");
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    return res.send(`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><title>Xác thực Google...</title></head><body>
+<script>
+(function() {
+  var data = ${safeJson};
+  if (data.ok) {
+    if (window.opener && !window.opener.closed) {
+      window.opener.postMessage({
+        type: "SAFEDRIVE_OAUTH_SUCCESS",
+        token: data.token,
+        user: data.user,
+        message: "Đăng nhập Google thành công!"
+      }, window.location.origin);
+      window.close();
+      return;
+    }
+    try {
+      localStorage.setItem("sd_token", data.token);
+      localStorage.setItem("sd_user", JSON.stringify(data.user));
+      sessionStorage.setItem("sd_flash_toast", "Đăng nhập Google thành công!");
+    } catch (e) {}
+    window.location.replace("/" + (data.returnTo || "index.html"));
+  } else {
+    if (window.opener && !window.opener.closed) {
+      window.opener.postMessage({
+        type: "SAFEDRIVE_OAUTH_ERROR",
+        message: data.message || "Đăng nhập Google thất bại"
+      }, window.location.origin);
+      window.close();
+      return;
+    }
+    window.location.replace("/login.html");
+  }
+})();
+</script></body></html>`);
+  };
+
+  if (error || !code || !state) {
+    return sendBridgeHtml({ ok: false, message: "Bạn đã hủy hoặc từ chối đăng nhập Google." });
+  }
+
+  let statePayload;
+  try {
+    statePayload = jwt.verify(String(state), JWT_SECRET);
+  } catch (e) {
+    return sendBridgeHtml({ ok: false, message: "Phiên OAuth state đã hết hạn, vui lòng thử lại." });
+  }
+  if (!statePayload || statePayload.purpose !== "google_oauth_state") {
+    return sendBridgeHtml({ ok: false, message: "State xác thực OAuth không hợp lệ." });
+  }
+
+  const redirectUri = `${origin}/api/auth/google/callback`;
+  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      code: String(code),
+      client_id: GOOGLE_CLIENT_ID,
+      client_secret: GOOGLE_CLIENT_SECRET,
+      redirect_uri: redirectUri,
+      grant_type: "authorization_code",
+    }).toString(),
+  });
+
+  if (!tokenRes.ok) {
+    return sendBridgeHtml({ ok: false, message: "Không đổi được mã xác thực từ máy chủ Google." });
+  }
+  const tokenData = await tokenRes.json();
+  const profileRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+    headers: { Authorization: `Bearer ${tokenData.access_token}` },
+  });
+  if (!profileRes.ok) {
+    return sendBridgeHtml({ ok: false, message: "Không lấy được hồ sơ người dùng từ Google API." });
+  }
+  const googleProfile = await profileRes.json();
+  if (!googleProfile || !googleProfile.email) {
+    return sendBridgeHtml({ ok: false, message: "Tài khoản Google không cung cấp địa chỉ email." });
+  }
+
+  const student = await upsertGoogleStudent(googleProfile);
+  const token = signStudentToken(student, true);
+  return sendBridgeHtml({
+    ok: true,
+    token,
+    user: formatStudentSession(student),
+    returnTo: sanitizeReturnPath(statePayload.returnTo),
+  });
+};
+
+// POST /api/auth/google  (Xác thực Token thật từ Google Identity Services accounts.google.com/gsi/client)
 const googleVerifyLogin = async (req, res) => {
+  if (!GOOGLE_CLIENT_ID) {
+    return res.status(503).json({
+      message: "Chưa cấu hình GOOGLE_CLIENT_ID trên máy chủ. Vui lòng thiết lập biến môi trường GOOGLE_CLIENT_ID từ Google Cloud Console.",
+    });
+  }
+
   const { access_token, credential } = req.body;
   if (!access_token && !credential) {
-    return res.status(400).json({ message: "Thiếu mã xác thực từ Google" });
+    return res.status(400).json({ message: "Thiếu mã xác thực OAuth 2.0 từ Google" });
   }
 
   let googleProfile = null;
 
   if (access_token) {
+    // Đối chiếu chữ ký & Client ID trực tiếp với máy chủ Google để chống giả mạo token chéo ứng dụng
+    const infoRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(access_token)}`
+    );
+    if (!infoRes.ok) {
+      return res.status(401).json({ message: "Access Token Google không hợp lệ hoặc đã hết hạn" });
+    }
+    const tokenInfo = await infoRes.json();
+    if (tokenInfo.aud !== GOOGLE_CLIENT_ID && tokenInfo.azp !== GOOGLE_CLIENT_ID) {
+      return res.status(401).json({ message: "Token không được cấp cho Google Client ID của SafeDrive" });
+    }
+
     const gRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
       headers: { Authorization: `Bearer ${access_token}` },
     });
     if (!gRes.ok) {
-      return res.status(401).json({ message: "Token Google không hợp lệ hoặc đã hết hạn" });
+      return res.status(401).json({ message: "Không truy xuất được hồ sơ từ Google UserInfo API" });
     }
     googleProfile = await gRes.json();
   } else if (credential) {
@@ -73,7 +268,7 @@ const googleVerifyLogin = async (req, res) => {
       return res.status(401).json({ message: "ID Token Google không hợp lệ hoặc đã hết hạn" });
     }
     const info = await gRes.json();
-    if (GOOGLE_CLIENT_ID && info.aud !== GOOGLE_CLIENT_ID) {
+    if (info.aud !== GOOGLE_CLIENT_ID) {
       return res.status(401).json({ message: "Google Client ID không khớp với ứng dụng" });
     }
     googleProfile = info;
@@ -83,36 +278,7 @@ const googleVerifyLogin = async (req, res) => {
     return res.status(400).json({ message: "Không lấy được địa chỉ email từ tài khoản Google" });
   }
 
-  const cleanEmail = String(googleProfile.email).trim().toLowerCase();
-  const cleanName = String(googleProfile.name || cleanEmail.split("@")[0]).trim();
-  const googleSub = String(googleProfile.sub || cleanEmail);
-  const picture = String(googleProfile.picture || "");
-
-  let student = await Student.findOne({
-    $or: [{ auth_provider: "google", provider_id: googleSub }, { email: cleanEmail }],
-  });
-
-  if (!student) {
-    student = await Student.create({
-      full_name: cleanName,
-      email: cleanEmail,
-      avatar: picture,
-      auth_provider: "google",
-      provider_id: googleSub,
-    });
-  } else {
-    let changed = false;
-    if (!student.provider_id) {
-      student.provider_id = googleSub;
-      changed = true;
-    }
-    if (picture && student.avatar !== picture) {
-      student.avatar = picture;
-      changed = true;
-    }
-    if (changed) await student.save();
-  }
-
+  const student = await upsertGoogleStudent(googleProfile);
   const token = signStudentToken(student, true);
   res.json({
     message: "Đăng nhập Google thành công!",
@@ -404,6 +570,8 @@ const me = async (req, res) => {
 
 module.exports = wrapController({
   oauthConfig,
+  googleRedirectStart,
+  googleRedirectCallback,
   registerStudent,
   loginStudent,
   googleVerifyLogin,
