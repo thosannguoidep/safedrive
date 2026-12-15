@@ -1,6 +1,7 @@
 const path = require("path");
 const express = require("express");
 const cors = require("cors");
+const { connectDB } = require("./config/db");
 const apiRoutes = require("./routes");
 const { apiNotFound, globalErrorHandler } = require("./middleware/errorHandler");
 
@@ -9,11 +10,21 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 
+// Đảm bảo DB đã sẵn sàng trước mọi request API (tương thích cả Node Server truyền thống & Vercel Serverless)
+app.use("/api", async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Cổng REST API duy nhất
 app.use("/api", apiRoutes);
 app.use("/api", apiNotFound);
 
-// Ranh giới tĩnh duy nhất: chỉ phục vụ tài nguyên công khai bên trong public/
+// Ranh giới tĩnh duy nhất khi chạy local (trên Vercel thư mục public/ được phục vụ trực tiếp từ CDN)
 const publicDir = path.join(__dirname, "../public");
 app.use(express.static(publicDir));
 
