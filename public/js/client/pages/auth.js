@@ -240,7 +240,7 @@ function openCenteredWindow(url, w, h) {
 
 document.querySelectorAll("[data-social]").forEach((btn) => {
   btn._origHtml = btn.innerHTML;
-  btn.addEventListener("click", async () => {
+  btn.addEventListener("click", () => {
     const provider = btn.dataset.social;
     const targetReturn = safeRedirectTarget();
 
@@ -248,24 +248,21 @@ document.querySelectorAll("[data-social]").forEach((btn) => {
     btn.classList.add("is-loading");
     btn.innerHTML = `<span class="btn-spinner"></span><span>Đang kết nối ${PROVIDER_TITLES[provider] || ""}...</span>`;
 
-    if (provider === "google") {
-      if (!oauthConfigLoaded) await oauthConfigPromise;
-
-      // Chưa cấu hình GOOGLE_CLIENT_ID -> Báo rõ thông số Google Cloud Console (tuyệt đối không mở popup mô phỏng)
+    const runGoogleFlow = () => {
       if (!googleClientId) {
         resetSocialButtons();
         showGoogleConfigRequiredNotice();
         return;
       }
 
-      // Ưu tiên 1: Nếu có đủ GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET -> Luồng Authorization Code chuẩn tới accounts.google.com/o/oauth2/v2/auth
+      // Ưu tiên 1: Nếu có đủ GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET -> Luồng Authorization Code chuẩn
       if (hasGoogleSecret) {
         const startUrl = `/api/auth/google/start?mode=popup&return=${encodeURIComponent(targetReturn)}`;
         activePopup = openCenteredWindow(startUrl, 520, 640);
         return;
       }
 
-      // Ưu tiên 2: Chỉ cần GOOGLE_CLIENT_ID -> Gọi Google Identity Services SDK thật (accounts.google.com/gsi/client)
+      // Ưu tiên 2: Gọi đồng bộ Google Identity Services SDK thật (accounts.google.com/gsi/client) để không bị chặn popup
       if (tryInitGoogleSdk() && googleTokenClient) {
         googleTokenClient.requestAccessToken({ prompt: "select_account" });
         return;
@@ -275,7 +272,15 @@ document.querySelectorAll("[data-social]").forEach((btn) => {
       const errEl = document.getElementById("error");
       if (errEl) {
         errEl.textContent =
-          "Trình duyệt chưa tải được SDK từ accounts.google.com (kiểm tra trình chặn quảng cáo hoặc kết nối mạng).";
+          "Trình duyệt chưa tải được SDK từ accounts.google.com (vui lòng tắt trình chặn quảng cáo hoặc tải lại trang).";
+      }
+    };
+
+    if (provider === "google") {
+      if (oauthConfigLoaded) {
+        runGoogleFlow();
+      } else {
+        oauthConfigPromise.then(runGoogleFlow);
       }
       return;
     }
