@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const Student = require("../models/Student");
@@ -9,8 +10,22 @@ const { wrapController } = require("../utils/helpers");
 const SOCIAL_PROVIDERS = ["google", "apple", "facebook"];
 const PROVIDER_LABELS = { google: "Google", apple: "Apple", facebook: "Facebook" };
 
-function sign(payload) {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+function sign(payload, expiresIn = JWT_EXPIRES_IN) {
+  return jwt.sign(payload, JWT_SECRET, { expiresIn });
+}
+
+function signStudentToken(student, rememberMe = true) {
+  return sign(
+    {
+      id: student._id,
+      role: ROLES.STUDENT,
+      full_name: student.full_name,
+      phone: student.phone || "",
+      email: student.email || "",
+      auth_provider: student.auth_provider || "local",
+    },
+    rememberMe ? "30d" : "24h"
+  );
 }
 
 function formatStudentSession(student) {
@@ -28,6 +43,7 @@ const registerStudent = async (req, res) => {
   const { full_name, phone, email, password, id_card_no, address } = req.body;
   const cleanName = String(full_name || "").trim();
   const cleanPhone = String(phone || "").trim();
+  const cleanEmail = email ? String(email).trim().toLowerCase() : "";
 
   if (!cleanName || !cleanPhone || !password) {
     return res.status(400).json({ message: "Vui lòng nhập đầy đủ họ tên, số điện thoại và mật khẩu" });
@@ -35,25 +51,28 @@ const registerStudent = async (req, res) => {
   if (!/^0\d{9}$/.test(cleanPhone)) {
     return res.status(400).json({ message: "Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0" });
   }
+  if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return res.status(400).json({ message: "Địa chỉ Email không hợp lệ" });
+  }
   if (String(password).length < 6) {
     return res.status(400).json({ message: "Mật khẩu phải có ít nhất 6 ký tự" });
   }
 
   const existed = await Student.findOne({ phone: cleanPhone });
   if (existed) {
-    return res.status(409).json({ message: "Số điện thoại đã được đăng ký" });
+    return res.status(409).json({ message: "Số điện thoại này đã được đăng ký tài khoản" });
   }
   const hashed = await bcrypt.hash(String(password), 10);
   const student = await Student.create({
     full_name: cleanName,
     phone: cleanPhone,
-    email: email ? String(email).trim().toLowerCase() : "",
+    email: cleanEmail,
     id_card_no: id_card_no ? String(id_card_no).trim() : "",
     address: address ? String(address).trim() : "",
     password: hashed,
     auth_provider: "local",
   });
-  const token = sign({ id: student._id, role: ROLES.STUDENT });
+  const token = signStudentToken(student, true);
   res.status(201).json({
     message: "Đăng ký thành công",
     token,
@@ -61,25 +80,29 @@ const registerStudent = async (req, res) => {
   });
 };
 
+// POST /api/auth/login  (Hỗ trợ đăng nhập bằng Số điện thoại HOẶC Email + tùy chọn Remember Me)
 const loginStudent = async (req, res) => {
-  const { phone, password } = req.body;
-  if (!phone || !password) {
-    return res.status(400).json({ message: "Vui lòng nhập số điện thoại và mật khẩu" });
+  const { phone, identifier, password, remember } = req.body;
+  const rawLogin = String(identifier || phone || "").trim();
+  if (!rawLogin || !password) {
+    return res.status(400).json({ message: "Vui lòng nhập số điện thoại (hoặc email) và mật khẩu" });
   }
-  const student = await Student.findOne({ phone: String(phone).trim() });
+
+  const isEmail = rawLogin.includes("@");
+  const student = await Student.findOne(isEmail ? { email: rawLogin.toLowerCase() } : { phone: rawLogin });
   if (!student) {
-    return res.status(401).json({ message: "Số điện thoại hoặc mật khẩu không đúng" });
+    return res.status(401).json({ message: "Thông tin tài khoản hoặc mật khẩu không chính xác" });
   }
   if (!student.password) {
     const label = PROVIDER_LABELS[student.auth_provider] || "mạng xã hội";
     return res.status(400).json({
-      message: `Tài khoản này được tạo qua ${label}. Vui lòng chọn "Tiếp tục với ${label}" bên trên.`,
+      message: `Tài khoản này đăng ký qua ${label}. Hãy chọn "Tiếp tục với ${label}" hoặc dùng Quên mật khẩu để tạo mật khẩu riêng.`,
     });
   }
   if (!(await bcrypt.compare(String(password), student.password))) {
-    return res.status(401).json({ message: "Số điện thoại hoặc mật khẩu không đúng" });
+    return res.status(401).json({ message: "Thông tin tài khoản hoặc mật khẩu không chính xác" });
   }
-  const token = sign({ id: student._id, role: ROLES.STUDENT });
+  const token = signStudentToken(student, remember !== false);
   res.json({
     message: "Đăng nhập thành công",
     token,
@@ -87,7 +110,7 @@ const loginStudent = async (req, res) => {
   });
 };
 
-// POST /api/auth/social-login  (Đăng nhập / Liên kết tài khoản Học viên qua Google, Apple, Facebook)
+// POST /api/auth/social-login  (Xác thực OAuth qua Google, Apple, Facebook)
 const socialLoginStudent = async (req, res) => {
   const { provider, email, full_name, phone, provider_id } = req.body;
   const cleanProvider = String(provider || "").toLowerCase();
@@ -96,15 +119,24 @@ const socialLoginStudent = async (req, res) => {
   }
 
   const cleanEmail = String(email || "").trim().toLowerCase();
-  const cleanName = String(full_name || "").trim();
+  let cleanName = String(full_name || "").trim();
   const cleanPhone = String(phone || "").trim();
-  const cleanProviderId = String(provider_id || cleanEmail).trim();
+  const cleanProviderId = String(provider_id || `${cleanProvider}:${cleanEmail}`).trim();
 
   if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-    return res.status(400).json({ message: "Email tài khoản liên kết không hợp lệ" });
+    return res.status(400).json({ message: "Địa chỉ email xác thực không hợp lệ" });
   }
 
-  // Tìm tài khoản học viên đã tồn tại theo provider_id hoặc email (hoặc SĐT nếu khớp)
+  if (!cleanName) {
+    // Suy ra tên hiển thị tự nhiên từ tiền tố email nếu người dùng đăng nhập nhanh bằng email mới
+    const localPart = cleanEmail.split("@")[0].replace(/[._-]+/g, " ");
+    cleanName = localPart
+      .split(" ")
+      .filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
+  }
+
   const orQuery = [{ email: cleanEmail }];
   if (cleanProviderId) {
     orQuery.unshift({ auth_provider: cleanProvider, provider_id: cleanProviderId });
@@ -112,9 +144,6 @@ const socialLoginStudent = async (req, res) => {
   let student = await Student.findOne({ $or: orQuery });
 
   if (!student) {
-    if (!cleanName) {
-      return res.status(400).json({ message: "Vui lòng nhập họ và tên cho lần đăng nhập đầu tiên" });
-    }
     if (cleanPhone && !/^0\d{9}$/.test(cleanPhone)) {
       return res.status(400).json({ message: "Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0" });
     }
@@ -122,13 +151,13 @@ const socialLoginStudent = async (req, res) => {
       const phoneDup = await Student.findOne({ phone: cleanPhone });
       if (phoneDup) {
         return res.status(409).json({
-          message: "Số điện thoại này đã gắn với tài khoản khác, vui lòng đăng nhập bằng SĐT hoặc nhập SĐT khác",
+          message: "Số điện thoại này đã thuộc tài khoản khác, vui lòng bỏ trống hoặc dùng SĐT khác",
         });
       }
     }
 
     const createPayload = {
-      full_name: cleanName,
+      full_name: cleanName || "Học viên SafeDrive",
       email: cleanEmail,
       auth_provider: cleanProvider,
       provider_id: cleanProviderId,
@@ -141,6 +170,10 @@ const socialLoginStudent = async (req, res) => {
       student.provider_id = cleanProviderId;
       changed = true;
     }
+    if (cleanName && (!student.full_name || student.full_name === "Học viên SafeDrive")) {
+      student.full_name = cleanName;
+      changed = true;
+    }
     if (!student.phone && cleanPhone && /^0\d{9}$/.test(cleanPhone)) {
       const phoneDup = await Student.findOne({ phone: cleanPhone, _id: { $ne: student._id } });
       if (!phoneDup) {
@@ -151,9 +184,88 @@ const socialLoginStudent = async (req, res) => {
     if (changed) await student.save();
   }
 
-  const token = sign({ id: student._id, role: ROLES.STUDENT });
+  const token = signStudentToken(student, true);
   res.json({
-    message: `Đăng nhập qua ${PROVIDER_LABELS[cleanProvider]} thành công`,
+    message: `Đã xác thực qua ${PROVIDER_LABELS[cleanProvider]}`,
+    token,
+    user: formatStudentSession(student),
+  });
+};
+
+// POST /api/auth/forgot-password  (Sinh mã OTP 6 chữ số có chữ ký HMAC không trạng thái - chạy hoàn hảo trên Serverless)
+const requestPasswordReset = async (req, res) => {
+  const rawTarget = String(req.body.identifier || req.body.phone || "").trim();
+  if (!rawTarget) {
+    return res.status(400).json({ message: "Vui lòng nhập số điện thoại hoặc email đã đăng ký" });
+  }
+
+  const isEmail = rawTarget.includes("@");
+  const student = await Student.findOne(isEmail ? { email: rawTarget.toLowerCase() } : { phone: rawTarget });
+  if (!student) {
+    return res.status(404).json({ message: "Không tìm thấy tài khoản Học viên khớp với thông tin này" });
+  }
+
+  const otp = String(crypto.randomInt(100000, 999999));
+  const otpHash = crypto.createHmac("sha256", JWT_SECRET).update(`${student._id}:${otp}`).digest("hex");
+  const resetToken = jwt.sign(
+    { purpose: "pwd_reset", sid: String(student._id), hash: otpHash },
+    JWT_SECRET,
+    { expiresIn: "10m" }
+  );
+
+  const masked = student.phone
+    ? student.phone.slice(0, 3) + "****" + student.phone.slice(-3)
+    : student.email;
+
+  res.json({
+    message: `Mã xác thực OTP đã được tạo cho tài khoản ${masked}`,
+    reset_token: resetToken,
+    masked_target: masked,
+    // Trả về mã OTP mô phỏng SMS/Email Gateway để người dùng nhập trực tiếp trên môi trường chưa gắn SMS trả phí
+    demo_otp: otp,
+  });
+};
+
+// POST /api/auth/reset-password  (Xác minh mã OTP 6 chữ số & đặt mật khẩu mới)
+const confirmPasswordReset = async (req, res) => {
+  const { reset_token, otp, new_password } = req.body;
+  if (!reset_token || !otp || !new_password) {
+    return res.status(400).json({ message: "Vui lòng nhập đầy đủ mã OTP và mật khẩu mới" });
+  }
+  if (String(new_password).length < 6) {
+    return res.status(400).json({ message: "Mật khẩu mới phải có ít nhất 6 ký tự" });
+  }
+
+  let payload;
+  try {
+    payload = jwt.verify(reset_token, JWT_SECRET);
+  } catch (e) {
+    return res.status(400).json({ message: "Mã OTP đã hết hạn (quá 10 phút), vui lòng yêu cầu mã mới" });
+  }
+  if (!payload || payload.purpose !== "pwd_reset") {
+    return res.status(400).json({ message: "Phiên khôi phục mật khẩu không hợp lệ" });
+  }
+
+  const expectedHash = crypto
+    .createHmac("sha256", JWT_SECRET)
+    .update(`${payload.sid}:${String(otp).trim()}`)
+    .digest("hex");
+
+  if (expectedHash !== payload.hash) {
+    return res.status(400).json({ message: "Mã xác thực OTP không chính xác" });
+  }
+
+  const student = await Student.findById(payload.sid);
+  if (!student) {
+    return res.status(404).json({ message: "Không tìm thấy tài khoản Học viên" });
+  }
+
+  student.password = await bcrypt.hash(String(new_password), 10);
+  await student.save();
+
+  const token = signStudentToken(student, true);
+  res.json({
+    message: "Đặt lại mật khẩu thành công!",
     token,
     user: formatStudentSession(student),
   });
@@ -201,6 +313,8 @@ module.exports = wrapController({
   registerStudent,
   loginStudent,
   socialLoginStudent,
+  requestPasswordReset,
+  confirmPasswordReset,
   loginStaff,
   me,
 });

@@ -55,4 +55,8 @@ async function disconnectDB() {
   }
 }
 
-module.exports = { connectDB, disconnectDB };
+function isUsingMemoryFallback() {
+  return usingMemoryFallback;
+}
+
+module.exports = { connectDB, disconnectDB, isUsingMemoryFallback };

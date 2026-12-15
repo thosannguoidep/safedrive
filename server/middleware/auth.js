@@ -2,6 +2,7 @@ const jwt = require("jsonwebtoken");
 const Student = require("../models/Student");
 const User = require("../models/User");
 const { JWT_SECRET } = require("../config/env");
+const { isUsingMemoryFallback } = require("../config/db");
 const { ROLES, USER_STATUS } = require("../constants");
 
 async function authRequired(req, res, next) {
@@ -19,7 +20,18 @@ async function authRequired(req, res, next) {
 
   try {
     if (payload.role === ROLES.STUDENT) {
-      const student = await Student.findById(payload.id).select("_id");
+      let student = await Student.findById(payload.id).select("_id");
+      // Khi chạy Serverless In-Memory Fallback qua nhiều instance, tự khôi phục hồ sơ Học viên từ JWT đã ký hợp lệ
+      if (!student && isUsingMemoryFallback() && payload.full_name) {
+        const createData = {
+          _id: payload.id,
+          full_name: payload.full_name,
+          email: payload.email || "",
+          auth_provider: payload.auth_provider || "local",
+        };
+        if (payload.phone) createData.phone = payload.phone;
+        student = await Student.create(createData);
+      }
       if (!student) {
         return res.status(401).json({ message: "Tài khoản không tồn tại hoặc đã bị xóa" });
       }

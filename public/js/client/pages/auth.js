@@ -1,4 +1,4 @@
-// Xử lý Đăng nhập, Đăng ký, Social OAuth (Google / Apple / Facebook) & Khôi phục giỏ hàng
+// ===== Hệ thống Xác thực Tương tác Thời gian thực (OAuth Popup · Live Validation · Strength Meter · OTP Reset) =====
 const NOTICE_MESSAGES = {
   add_cart: "Vui lòng đăng nhập tài khoản Học viên để thêm khóa học vào giỏ đăng ký.",
   enroll_now: "Vui lòng đăng nhập tài khoản Học viên để đăng ký khóa học bạn vừa chọn.",
@@ -7,37 +7,7 @@ const NOTICE_MESSAGES = {
   review: "Vui lòng đăng nhập tài khoản Học viên để gửi đánh giá khóa học.",
   expired: "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại để tiếp tục.",
   student_only:
-    "Bạn đang dùng phiên Nhân sự nội bộ. Vui lòng đăng nhập bằng tài khoản Học viên để thêm khóa học vào giỏ.",
-};
-
-const SOCIAL_CONFIG = {
-  google: {
-    name: "Google",
-    subtitle: "Chọn tài khoản Google để tiếp tục tới SafeDrive",
-    icon: `<svg width="28" height="28" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.54-5.17 3.54-8.97z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>`,
-    presets: [
-      { full_name: "Phạm Minh Tuấn", email: "tuan@example.com", phone: "0911111111", note: "Tài khoản học viên đã liên kết" },
-      { full_name: "Lê Hoàng Minh", email: "minh.le@gmail.com", phone: "0966888111", note: "Tài khoản Google mới" },
-    ],
-  },
-  apple: {
-    name: "Apple",
-    subtitle: "Sử dụng ID Apple của bạn để đăng nhập vào SafeDrive",
-    icon: `<svg width="28" height="28" viewBox="0 0 24 24" fill="#000000"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.53 4.08zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>`,
-    presets: [
-      { full_name: "Nguyễn Thị Hoa", email: "hoa@example.com", phone: "0922222222", note: "ID Apple đã liên kết" },
-      { full_name: "Trần Bảo Ngọc", email: "baongoc@icloud.com", phone: "0966888222", note: "ID Apple mới" },
-    ],
-  },
-  facebook: {
-    name: "Facebook",
-    subtitle: "SafeDrive sẽ nhận được tên và địa chỉ email công khai của bạn",
-    icon: `<svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#FFFFFF" d="M16.67 15.47l.53-3.47h-3.33V9.75c0-.95.46-1.88 1.96-1.88h1.52V4.92s-1.38-.24-2.69-.24c-2.75 0-4.54 1.66-4.54 4.68V12H7.07v3.47h3.05v8.39a12.1 12.1 0 0 0 3.75 0v-8.39h2.8z"/></svg>`,
-    presets: [
-      { full_name: "Vũ Đức Anh", email: "anh@example.com", phone: "0933333333", note: "Facebook đã liên kết" },
-      { full_name: "Đặng Quốc Khánh", email: "khanh.dang@fb.com", phone: "0966888333", note: "Tài khoản Facebook mới" },
-    ],
-  },
+    "Bạn đang dùng phiên Nhân sự nội bộ. Vui lòng đăng nhập bằng tài khoản Học viên để sử dụng giỏ đăng ký.",
 };
 
 const EYE_OPEN_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
@@ -66,26 +36,44 @@ function finishAuthSuccess(welcomeMsg) {
   location.href = target;
 }
 
-// Nếu Học viên đã đăng nhập sẵn thì chuyển hướng luôn
 if (typeof Cart !== "undefined" && Cart.isStudentLoggedIn()) {
   location.href = safeRedirectTarget();
 }
 
-// Hiển thị thông báo ngữ cảnh
 const noticeEl = document.getElementById("auth-notice");
 if (noticeEl && NOTICE_MESSAGES[noticeKey]) {
   noticeEl.textContent = NOTICE_MESSAGES[noticeKey];
   noticeEl.style.display = "block";
 }
 
-// Giữ nguyên ?redirect=...&notice=... khi chuyển qua lại Đăng nhập <-> Đăng ký
 if (location.search) {
   document.querySelectorAll('a[href="register.html"], a[href="login.html"]').forEach((link) => {
     link.href = link.getAttribute("href") + location.search;
   });
 }
 
-// Nút Ẩn / Hiện mật khẩu
+// ===== 1. Đồng bộ số liệu tuyển sinh thực tế từ API lên thẻ Live Telemetry bên trái =====
+(async function loadLiveTelemetry() {
+  const badgeEl = document.getElementById("live-slot-badge");
+  const spotEl = document.getElementById("live-course-spotlight");
+  if (!badgeEl || !spotEl) return;
+  try {
+    const courses = await api("/courses");
+    const openCourses = courses.filter((c) => c.status === "open");
+    const totalSlots = openCourses.reduce(
+      (s, c) => s + Math.max(0, (c.max_students || 0) - (c.enrolled_count || 0)),
+      0
+    );
+    badgeEl.textContent = `Còn ${totalSlots} chỉ tiêu mở`;
+    if (openCourses.length > 0) {
+      spotEl.textContent = `${openCourses[0].name} · Còn ${openCourses[0].available_slots} chỗ`;
+    }
+  } catch (e) {
+    badgeEl.textContent = "Trực tuyến 24/7";
+  }
+})();
+
+// ===== 2. Ẩn/Hiện mật khẩu & Phát hiện phím Caps Lock thời gian thực =====
 document.querySelectorAll("[data-toggle-pw]").forEach((btn) => {
   btn.addEventListener("click", () => {
     const input = document.getElementById(btn.dataset.togglePw);
@@ -96,187 +84,302 @@ document.querySelectorAll("[data-toggle-pw]").forEach((btn) => {
   });
 });
 
-// Nút điền nhanh tài khoản mẫu trên trang Đăng nhập
-const demoBtn = document.getElementById("demo-student-btn");
-if (demoBtn) {
-  demoBtn.addEventListener("click", () => {
-    document.getElementById("phone").value = "0911111111";
-    document.getElementById("password").value = "123456";
-    document.getElementById("error").textContent = "";
-  });
-}
-
-// ===== Xử lý 3 nút Social Login (Google, Apple, Facebook) =====
-let activeProvider = "google";
-
-function ensureSocialModal() {
-  let modal = document.getElementById("social-oauth-modal");
-  if (modal) return modal;
-
-  modal = document.createElement("div");
-  modal.id = "social-oauth-modal";
-  modal.className = "modal";
-  modal.innerHTML = `
-    <div class="modal-box" style="max-width:450px">
-      <div class="oauth-head">
-        <div id="oauth-provider-icon"></div>
-        <div>
-          <h3 id="oauth-provider-title">Tiếp tục với Google</h3>
-          <p id="oauth-provider-sub"></p>
-        </div>
-      </div>
-
-      <div class="oauth-account-list" id="oauth-presets"></div>
-
-      <div class="auth-divider" style="margin:14px 0"><span>hoặc dùng tài khoản khác</span></div>
-
-      <div class="form-group">
-        <label for="oa-email">Email tài khoản *</label>
-        <input type="email" id="oa-email" placeholder="ten.ban@gmail.com">
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label for="oa-name">Họ và tên *</label>
-          <input type="text" id="oa-name" placeholder="Nguyễn Văn A">
-        </div>
-        <div class="form-group">
-          <label for="oa-phone">SĐT liên hệ</label>
-          <input type="text" id="oa-phone" placeholder="09xxxxxxxx">
-        </div>
-      </div>
-      <div class="error-text" id="oa-error"></div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-light" id="oa-cancel">Hủy</button>
-        <button type="button" class="btn btn-primary" id="oa-submit">Tiếp tục</button>
-      </div>
-    </div>`;
-  document.body.appendChild(modal);
-
-  document.getElementById("oa-cancel").addEventListener("click", () => modal.classList.remove("open"));
-  document.getElementById("oa-submit").addEventListener("click", () => {
-    submitSocialAuth({
-      provider: activeProvider,
-      email: document.getElementById("oa-email").value.trim(),
-      full_name: document.getElementById("oa-name").value.trim(),
-      phone: document.getElementById("oa-phone").value.trim(),
-    });
-  });
-  return modal;
-}
-
-function initialsOf(name) {
-  const parts = String(name || "HV").trim().split(/\s+/);
-  return parts.length === 1
-    ? parts[0].slice(0, 2).toUpperCase()
-    : (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
-
-function openSocialChooser(provider) {
-  const cfg = SOCIAL_CONFIG[provider];
-  if (!cfg) return;
-  activeProvider = provider;
-  const modal = ensureSocialModal();
-
-  document.getElementById("oauth-provider-icon").innerHTML = cfg.icon;
-  document.getElementById("oauth-provider-title").textContent =
-    provider === "facebook" ? "Tiếp tục bằng Facebook" : `Tiếp tục với ${cfg.name}`;
-  document.getElementById("oauth-provider-sub").textContent = cfg.subtitle;
-  document.getElementById("oa-email").value = "";
-  document.getElementById("oa-name").value = "";
-  document.getElementById("oa-phone").value = "";
-  document.getElementById("oa-error").textContent = "";
-
-  const presetsBox = document.getElementById("oauth-presets");
-  presetsBox.innerHTML = cfg.presets
-    .map(
-      (acc, idx) => `
-      <button type="button" class="oauth-account-item" data-preset="${idx}">
-        <span class="oauth-avatar">${escapeHtml(initialsOf(acc.full_name))}</span>
-        <span class="oauth-acc-meta">
-          <strong>${escapeHtml(acc.full_name)}</strong>
-          <span>${escapeHtml(acc.email)} · ${escapeHtml(acc.note)}</span>
-        </span>
-      </button>`
-    )
-    .join("");
-
-  presetsBox.querySelectorAll("[data-preset]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const acc = cfg.presets[Number(btn.dataset.preset)];
-      if (!acc) return;
-      submitSocialAuth({
-        provider,
-        email: acc.email,
-        full_name: acc.full_name,
-        phone: acc.phone,
-        provider_id: `${provider}_${acc.email}`,
-      });
-    });
-  });
-
-  modal.classList.add("open");
-}
-
-async function submitSocialAuth(payload) {
-  const errEl = document.getElementById("oa-error");
-  if (errEl) errEl.textContent = "";
-
-  if (!payload.email || !payload.full_name) {
-    if (errEl) errEl.textContent = "Vui lòng nhập đầy đủ Email và Họ tên";
-    return;
-  }
-
-  const submitBtn = document.getElementById("oa-submit");
-  if (submitBtn) submitBtn.disabled = true;
-  try {
-    const data = await api("/auth/social-login", { method: "POST", body: payload });
-    Session.save(data.token, data.user);
-    finishAuthSuccess(data.message);
-  } catch (e) {
-    if (errEl) errEl.textContent = e.message;
-  } finally {
-    if (submitBtn) submitBtn.disabled = false;
-  }
-}
-
-document.querySelectorAll("[data-social]").forEach((btn) => {
-  btn.addEventListener("click", () => openSocialChooser(btn.dataset.social));
+const capsHint = document.getElementById("capslock-hint");
+document.querySelectorAll('input[type="password"]').forEach((inp) => {
+  const checkCaps = (e) => {
+    if (!capsHint || typeof e.getModifierState !== "function") return;
+    capsHint.classList.toggle("show", Boolean(e.getModifierState("CapsLock")));
+  };
+  inp.addEventListener("keydown", checkCaps);
+  inp.addEventListener("keyup", checkCaps);
+  inp.addEventListener("blur", () => capsHint && capsHint.classList.remove("show"));
 });
 
-// ===== Đăng nhập bằng Số điện thoại & Mật khẩu =====
-const loginBtn = document.getElementById("login-btn");
-if (loginBtn) {
-  const submit = async () => {
-    const err = document.getElementById("error");
-    err.textContent = "";
-    const phone = document.getElementById("phone").value.trim();
-    const password = document.getElementById("password").value;
-    if (!phone || !password) {
-      err.textContent = "Vui lòng nhập số điện thoại và mật khẩu";
+// ===== 3. Cửa sổ Popup OAuth 2.0 độc lập (Google · Apple · Facebook) + postMessage =====
+let activePopup = null;
+let popupWatchTimer = null;
+const PROVIDER_TITLES = { google: "Google", apple: "Apple", facebook: "Facebook" };
+
+function resetSocialButtons() {
+  document.querySelectorAll("[data-social]").forEach((btn) => {
+    btn.classList.remove("is-loading");
+    if (btn._origHtml) btn.innerHTML = btn._origHtml;
+  });
+}
+
+window.addEventListener("message", (event) => {
+  if (event.origin !== location.origin || !event.data) return;
+  if (event.data.type === "SAFEDRIVE_OAUTH_SUCCESS") {
+    clearInterval(popupWatchTimer);
+    Session.save(event.data.token, event.data.user, true);
+    finishAuthSuccess(event.data.message);
+  } else if (event.data.type === "SAFEDRIVE_OAUTH_CANCEL") {
+    clearInterval(popupWatchTimer);
+    resetSocialButtons();
+  }
+});
+
+document.querySelectorAll("[data-social]").forEach((btn) => {
+  btn._origHtml = btn.innerHTML;
+  btn.addEventListener("click", () => {
+    const provider = btn.dataset.social;
+    const targetReturn = safeRedirectTarget();
+    const popupUrl = `oauth-popup.html?provider=${encodeURIComponent(provider)}&return=${encodeURIComponent(targetReturn)}`;
+
+    const w = 460;
+    const h = 620;
+    const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - w) / 2));
+    const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - h) / 2));
+
+    resetSocialButtons();
+    btn.classList.add("is-loading");
+    btn.innerHTML = `<span class="btn-spinner"></span><span>Đang kết nối ${PROVIDER_TITLES[provider] || ""}...</span>`;
+
+    activePopup = window.open(
+      popupUrl,
+      "SafeDriveOAuthWindow",
+      `width=${w},height=${h},left=${left},top=${top},resizable=yes,scrollbars=yes`
+    );
+
+    // Nếu trình duyệt di động chặn popup thì chuyển hướng toàn trang giống OAuth Redirect thật
+    if (!activePopup || activePopup.closed || typeof activePopup.closed === "undefined") {
+      location.href = popupUrl;
       return;
     }
+
+    activePopup.focus();
+    clearInterval(popupWatchTimer);
+    popupWatchTimer = setInterval(() => {
+      if (!activePopup || activePopup.closed) {
+        clearInterval(popupWatchTimer);
+        resetSocialButtons();
+      }
+    }, 450);
+  });
+});
+
+// ===== 4. Kiểm tra định dạng trực tiếp (Inline Validation) =====
+const isPhoneValid = (v) => /^0\d{9}$/.test(v);
+const isEmailValid = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+function attachLiveValidator(inputEl, checkFn) {
+  if (!inputEl) return;
+  inputEl.addEventListener("input", () => {
+    const val = inputEl.value.trim();
+    if (!val) {
+      inputEl.classList.remove("is-valid", "is-invalid");
+      return;
+    }
+    const ok = checkFn(val);
+    inputEl.classList.toggle("is-valid", ok);
+    inputEl.classList.remove("is-invalid");
+  });
+  inputEl.addEventListener("blur", () => {
+    const val = inputEl.value.trim();
+    if (!val) return;
+    const ok = checkFn(val);
+    inputEl.classList.toggle("is-valid", ok);
+    inputEl.classList.toggle("is-invalid", !ok);
+  });
+}
+
+// ===== 5. Trang Đăng nhập (SĐT hoặc Email + Ghi nhớ đăng nhập + Quên mật khẩu OTP) =====
+const loginForm = document.getElementById("login-form");
+if (loginForm) {
+  const loginInput = document.getElementById("phone");
+  attachLiveValidator(loginInput, (v) => isPhoneValid(v) || isEmailValid(v));
+
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = document.getElementById("error");
+    err.textContent = "";
+    const identifier = loginInput.value.trim();
+    const password = document.getElementById("password").value;
+    const rememberEl = document.getElementById("remember-me");
+    const remember = rememberEl ? rememberEl.checked : true;
+
+    if (!identifier || !password) {
+      err.textContent = "Vui lòng nhập số điện thoại (hoặc email) và mật khẩu";
+      return;
+    }
+
+    const loginBtn = document.getElementById("login-btn");
     loginBtn.disabled = true;
-    loginBtn.textContent = "Đang xác thực...";
+    loginBtn.innerHTML = '<span class="btn-spinner" style="border-color:rgba(255,255,255,0.3);border-top-color:#fff"></span><span>Đang xác thực...</span>';
     try {
-      const data = await api("/auth/login", { method: "POST", body: { phone, password } });
-      Session.save(data.token, data.user);
+      const data = await api("/auth/login", {
+        method: "POST",
+        body: { identifier, password, remember },
+      });
+      Session.save(data.token, data.user, remember);
       finishAuthSuccess("Chào mừng bạn quay lại SafeDrive!");
-    } catch (e) {
-      err.textContent = e.message;
+    } catch (ex) {
+      err.textContent = ex.message;
       loginBtn.disabled = false;
       loginBtn.textContent = "Đăng nhập";
     }
-  };
-  loginBtn.addEventListener("click", submit);
-  document.getElementById("password").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") submit();
   });
 }
 
-// ===== Đăng ký tài khoản mới bằng Số điện thoại =====
-const registerBtn = document.getElementById("register-btn");
-if (registerBtn) {
-  const submitRegister = async () => {
+// Luồng Quên mật khẩu với 6 ô mã OTP tự nhảy
+const forgotBtn = document.getElementById("forgot-pw-btn");
+if (forgotBtn) {
+  let currentResetToken = "";
+  const otpInputs = [...document.querySelectorAll("#otp-boxes input")];
+
+  // Hỗ trợ tự nhảy ô kế tiếp, nhấn Backspace lùi ô và dán cả dãy 6 số
+  otpInputs.forEach((box, idx) => {
+    box.addEventListener("input", () => {
+      box.value = box.value.replace(/\D/g, "").slice(-1);
+      if (box.value && idx < otpInputs.length - 1) {
+        otpInputs[idx + 1].focus();
+      }
+    });
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "Backspace" && !box.value && idx > 0) {
+        otpInputs[idx - 1].focus();
+      }
+    });
+    box.addEventListener("paste", (e) => {
+      e.preventDefault();
+      const digits = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 6);
+      digits.split("").forEach((d, i) => {
+        if (otpInputs[i]) otpInputs[i].value = d;
+      });
+      if (digits.length > 0) {
+        otpInputs[Math.min(digits.length, 6) - 1].focus();
+      }
+    });
+  });
+
+  forgotBtn.addEventListener("click", () => {
+    document.getElementById("fp-step-1").style.display = "block";
+    document.getElementById("fp-step-2").style.display = "none";
+    document.getElementById("fp-identifier").value = document.getElementById("phone").value.trim();
+    document.getElementById("fp-error-1").textContent = "";
+    openModal("forgot-modal");
+  });
+
+  document.getElementById("fp-cancel-1").addEventListener("click", () => closeModal("forgot-modal"));
+  document.getElementById("fp-back-btn").addEventListener("click", () => {
+    document.getElementById("fp-step-1").style.display = "block";
+    document.getElementById("fp-step-2").style.display = "none";
+  });
+
+  document.getElementById("fp-send-otp-btn").addEventListener("click", async () => {
+    const err1 = document.getElementById("fp-error-1");
+    err1.textContent = "";
+    const identifier = document.getElementById("fp-identifier").value.trim();
+    if (!identifier) {
+      err1.textContent = "Vui lòng nhập số điện thoại hoặc email đã đăng ký";
+      return;
+    }
+    const sendBtn = document.getElementById("fp-send-otp-btn");
+    sendBtn.disabled = true;
+    sendBtn.textContent = "Đang gửi mã...";
+    try {
+      const res = await api("/auth/forgot-password", { method: "POST", body: { identifier } });
+      currentResetToken = res.reset_token;
+      otpInputs.forEach((b) => (b.value = ""));
+      document.getElementById("fp-new-pw").value = "";
+      document.getElementById("fp-error-2").textContent = "";
+      document.getElementById("fp-otp-banner").innerHTML =
+        `Đã gửi mã xác thực tới <strong>${escapeHtml(res.masked_target)}</strong>.<br>` +
+        `Tin nhắn xác thực SafeDrive: Mã OTP của bạn là <strong style="font-size:15px;letter-spacing:1px">${escapeHtml(res.demo_otp)}</strong> (hiệu lực 10 phút).`;
+      document.getElementById("fp-step-1").style.display = "none";
+      document.getElementById("fp-step-2").style.display = "block";
+      setTimeout(() => otpInputs[0] && otpInputs[0].focus(), 60);
+    } catch (e) {
+      err1.textContent = e.message;
+    } finally {
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Gửi mã xác thực";
+    }
+  });
+
+  document.getElementById("fp-confirm-btn").addEventListener("click", async () => {
+    const err2 = document.getElementById("fp-error-2");
+    err2.textContent = "";
+    const otp = otpInputs.map((b) => b.value).join("");
+    const new_password = document.getElementById("fp-new-pw").value;
+
+    if (otp.length !== 6) {
+      err2.textContent = "Vui lòng nhập đủ 6 chữ số mã OTP";
+      return;
+    }
+    if (!new_password || new_password.length < 6) {
+      err2.textContent = "Mật khẩu mới phải có ít nhất 6 ký tự";
+      return;
+    }
+
+    const btn = document.getElementById("fp-confirm-btn");
+    btn.disabled = true;
+    btn.textContent = "Đang cập nhật...";
+    try {
+      const data = await api("/auth/reset-password", {
+        method: "POST",
+        body: { reset_token: currentResetToken, otp, new_password },
+      });
+      closeModal("forgot-modal");
+      Session.save(data.token, data.user, true);
+      finishAuthSuccess("Đặt lại mật khẩu và đăng nhập thành công!");
+    } catch (e) {
+      err2.textContent = e.message;
+      btn.disabled = false;
+      btn.textContent = "Đặt lại mật khẩu";
+    }
+  });
+}
+
+// ===== 6. Trang Đăng ký (Live Validation + Thước đo độ mạnh mật khẩu 4 mức) =====
+const registerForm = document.getElementById("register-form");
+if (registerForm) {
+  const nameInput = document.getElementById("full_name");
+  const phoneInput = document.getElementById("phone");
+  const emailInput = document.getElementById("email");
+  const pwInput = document.getElementById("password");
+  const pw2Input = document.getElementById("password2");
+  const meter = document.getElementById("pw-meter");
+  const meterLabel = document.getElementById("pw-meter-label");
+  const matchLabel = document.getElementById("pw-match-label");
+
+  attachLiveValidator(nameInput, (v) => v.length >= 2);
+  attachLiveValidator(phoneInput, isPhoneValid);
+  attachLiveValidator(emailInput, isEmailValid);
+
+  function evaluateStrength(pw) {
+    if (!pw) return { score: 0, text: "Nhập tối thiểu 6 ký tự" };
+    if (pw.length < 6) return { score: 1, text: "Quá ngắn (cần ít nhất 6 ký tự)" };
+    let score = 1;
+    if (pw.length >= 8) score++;
+    if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+    if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) score++;
+    else if (/\d/.test(pw) && score < 3) score++;
+    const labels = ["", "Yếu", "Trung bình", "Khá mạnh", "Rất mạnh"];
+    return { score: Math.min(4, score), text: "Độ mạnh mật khẩu: " + labels[Math.min(4, score)] };
+  }
+
+  function updateMatchHint() {
+    if (!matchLabel) return;
+    if (!pw2Input.value) {
+      matchLabel.textContent = "";
+      return;
+    }
+    const matched = pwInput.value === pw2Input.value;
+    matchLabel.textContent = matched ? "✓ Mật khẩu xác nhận đã khớp" : "Mật khẩu nhập lại chưa khớp";
+    matchLabel.style.color = matched ? "var(--success)" : "var(--danger)";
+  }
+
+  pwInput.addEventListener("input", () => {
+    const res = evaluateStrength(pwInput.value);
+    if (meter) meter.dataset.score = String(res.score);
+    if (meterLabel) meterLabel.textContent = res.text;
+    updateMatchHint();
+  });
+  pw2Input.addEventListener("input", updateMatchHint);
+
+  registerForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
     const err = document.getElementById("error");
     err.textContent = "";
     const val = (id) => document.getElementById(id).value.trim();
@@ -286,38 +389,40 @@ if (registerBtn) {
       email: val("email"),
       id_card_no: val("id_card_no"),
       address: val("address"),
-      password: document.getElementById("password").value,
+      password: pwInput.value,
     };
     if (!body.full_name || !body.phone || !body.password) {
       err.textContent = "Vui lòng nhập đầy đủ các trường bắt buộc (*)";
       return;
     }
-    if (!/^0\d{9}$/.test(body.phone)) {
+    if (!isPhoneValid(body.phone)) {
       err.textContent = "Số điện thoại phải gồm 10 chữ số, bắt đầu bằng 0";
+      return;
+    }
+    if (body.email && !isEmailValid(body.email)) {
+      err.textContent = "Địa chỉ Email không đúng định dạng";
       return;
     }
     if (body.password.length < 6) {
       err.textContent = "Mật khẩu phải có ít nhất 6 ký tự";
       return;
     }
-    if (body.password !== document.getElementById("password2").value) {
+    if (body.password !== pw2Input.value) {
       err.textContent = "Mật khẩu nhập lại không khớp";
       return;
     }
+
+    const registerBtn = document.getElementById("register-btn");
     registerBtn.disabled = true;
-    registerBtn.textContent = "Đang tạo tài khoản...";
+    registerBtn.innerHTML = '<span class="btn-spinner" style="border-color:rgba(255,255,255,0.3);border-top-color:#fff"></span><span>Đang khởi tạo hồ sơ...</span>';
     try {
       const data = await api("/auth/register", { method: "POST", body });
-      Session.save(data.token, data.user);
+      Session.save(data.token, data.user, true);
       finishAuthSuccess("Tạo tài khoản Học viên thành công!");
-    } catch (e) {
-      err.textContent = e.message;
+    } catch (ex) {
+      err.textContent = ex.message;
       registerBtn.disabled = false;
-      registerBtn.textContent = "Hoàn tất đăng ký";
+      registerBtn.textContent = "Tạo tài khoản Học viên";
     }
-  };
-  registerBtn.addEventListener("click", submitRegister);
-  document.getElementById("password2").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") submitRegister();
   });
 }

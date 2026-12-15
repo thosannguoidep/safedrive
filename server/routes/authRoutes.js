@@ -6,6 +6,8 @@ const { authRequired } = require("../middleware/auth");
 router.post("/register", ctrl.registerStudent);
 router.post("/login", ctrl.loginStudent);
 router.post("/social-login", ctrl.socialLoginStudent);
+router.post("/forgot-password", ctrl.requestPasswordReset);
+router.post("/reset-password", ctrl.confirmPasswordReset);
 router.post("/staff-login", ctrl.loginStaff);
 router.get("/me", authRequired, ctrl.me);
 

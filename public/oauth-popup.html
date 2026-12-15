@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xác thực tài khoản — SafeDrive OAuth</title>
+  <link rel="stylesheet" href="css/oauth-popup.css">
+</head>
+<body>
+  <div class="oauth-window" id="oauth-window">
+    <div class="oauth-topbar" id="oauth-topbar"></div>
+    <div class="oauth-progress" id="oauth-progress"><div class="oauth-progress-bar"></div></div>
+
+    <div class="oauth-body">
+      <div class="oauth-brand-head" id="oauth-brand-head"></div>
+
+      <!-- Bước 0: Chọn tài khoản đã từng đăng nhập trên trình duyệt này (chỉ hiện khi có lịch sử thật) -->
+      <div class="oauth-step" id="step-chooser" style="display:none">
+        <div class="chooser-list" id="chooser-list"></div>
+        <button type="button" class="another-acc-btn" id="use-another-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+          <span>Sử dụng một tài khoản khác</span>
+        </button>
+      </div>
+
+      <!-- Bước 1: Nhập Email / ID tài khoản -->
+      <div class="oauth-step" id="step-identifier">
+        <div class="floating-field">
+          <input type="email" id="idp-email" placeholder=" " autocomplete="email">
+          <label for="idp-email" id="idp-email-label">Email hoặc số điện thoại</label>
+        </div>
+        <p class="idp-hint" id="idp-step1-hint"></p>
+        <div class="idp-error" id="err-step1"></div>
+        <div class="oauth-actions">
+          <button type="button" class="idp-btn-ghost" id="cancel-popup-btn">Hủy</button>
+          <button type="button" class="idp-btn-primary" id="next-to-pw-btn">Tiếp theo</button>
+        </div>
+      </div>
+
+      <!-- Bước 2: Nhập Mật khẩu nhà cung cấp -->
+      <div class="oauth-step" id="step-password" style="display:none">
+        <button type="button" class="identity-pill" id="back-to-email-btn" title="Đổi tài khoản">
+          <span class="identity-avatar" id="pill-avatar">U</span>
+          <span id="pill-email"></span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+
+        <div class="floating-field">
+          <input type="password" id="idp-password" placeholder=" " autocomplete="current-password">
+          <label for="idp-password">Nhập mật khẩu của bạn</label>
+        </div>
+
+        <label class="show-pw-check">
+          <input type="checkbox" id="show-idp-pw">
+          <span>Hiện mật khẩu</span>
+        </label>
+
+        <div class="idp-error" id="err-step2"></div>
+        <div class="oauth-actions">
+          <button type="button" class="idp-btn-ghost" id="back-step1-btn">Quay lại</button>
+          <button type="button" class="idp-btn-primary" id="next-to-consent-btn">Tiếp theo</button>
+        </div>
+      </div>
+
+      <!-- Bước 3: Cấp quyền OAuth Consent sang SafeDrive -->
+      <div class="oauth-step" id="step-consent" style="display:none">
+        <div class="consent-connection">
+          <div class="consent-node" id="consent-idp-icon"></div>
+          <div class="consent-line">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </div>
+          <div class="consent-node safedrive-node">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M4.2 16.5l5.6-3.2M19.8 16.5l-5.6-3.2"/></svg>
+          </div>
+        </div>
+
+        <p class="consent-lead" id="consent-lead"></p>
+
+        <div class="consent-profile-edit">
+          <div class="floating-field" style="margin-bottom:12px">
+            <input type="text" id="consent-name" placeholder=" ">
+            <label for="consent-name">Tên hiển thị trên SafeDrive</label>
+          </div>
+          <div class="floating-field" style="margin-bottom:10px">
+            <input type="text" id="consent-phone" placeholder=" ">
+            <label for="consent-phone">Số điện thoại liên hệ (tùy chọn)</label>
+          </div>
+        </div>
+
+        <!-- Tùy chọn đặc trưng của Apple Sign-In: Chia sẻ Email / Ẩn Email -->
+        <div class="apple-relay-box" id="apple-relay-box" style="display:none">
+          <label class="relay-option">
+            <input type="radio" name="apple_email_mode" value="share" checked>
+            <div>
+              <strong>Chia sẻ Email của tôi</strong>
+              <span id="apple-real-email"></span>
+            </div>
+          </label>
+          <label class="relay-option">
+            <input type="radio" name="apple_email_mode" value="hide">
+            <div>
+              <strong>Ẩn Email của tôi</strong>
+              <span id="apple-relay-email">Chuyển tiếp tới hộp thư cá nhân</span>
+            </div>
+          </label>
+        </div>
+
+        <p class="consent-privacy">
+          Bằng việc tiếp tục, nhà cung cấp sẽ chia sẻ tên và địa chỉ email xác thực của bạn để đăng nhập an toàn vào <strong>SafeDrive</strong>.
+        </p>
+
+        <div class="idp-error" id="err-step3"></div>
+        <div class="oauth-actions">
+          <button type="button" class="idp-btn-ghost" id="cancel-consent-btn">Hủy</button>
+          <button type="button" class="idp-btn-primary" id="confirm-consent-btn">Tiếp tục</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="oauth-footer">
+      <span id="oauth-footer-brand">Bảo mật OAuth 2.0</span>
+      <span>Quyền riêng tư · Điều khoản</span>
+    </div>
+  </div>
+
+  <script src="js/core/session.js"></script>
+  <script src="js/core/http.js"></script>
+  <script src="js/core/format.js"></script>
+  <script src="js/client/cart-store.js"></script>
+  <script src="js/client/pages/oauth-popup.js"></script>
+</body>
+</html>

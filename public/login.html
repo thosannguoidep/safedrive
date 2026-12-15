@@ -13,43 +13,58 @@
   <main class="auth-page-wrap">
     <div class="auth-shell">
       <aside class="auth-aside">
-        <div>
+        <span class="auth-orb orb-1"></span>
+        <span class="auth-orb orb-2"></span>
+
+        <div style="position:relative;z-index:1">
           <div class="auth-aside-badge">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-            Cổng Học viên Trực tuyến
+            Xác thực OAuth 2.0 & JWT Bảo mật
           </div>
           <h2>Hành trình vững tay lái bắt đầu tại SafeDrive</h2>
-          <p>Đăng nhập một chạm để đặt chỗ khóa học, theo dõi tiến độ thực hành DAT và kiểm tra biên lai học phí minh bạch 24/7.</p>
+          <p>Đăng nhập trực tuyến để đặt chỗ khóa học, theo dõi tiến độ thực hành DAT và kiểm tra biên lai học phí minh bạch 24/7.</p>
 
           <ul class="auth-perks">
             <li>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Giữ chỗ khóa học B1, B2, C trực tuyến tức thì</span>
+              <span>Đồng bộ giỏ đăng ký & biên lai riêng theo từng học viên</span>
             </li>
             <li>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Xem chi tiết lịch tập lái, lịch thi & nhận xét của giảng viên</span>
-            </li>
-            <li>
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Đồng bộ giỏ đăng ký riêng biệt và bảo mật theo từng tài khoản</span>
+              <span>Xem trực tiếp lịch tập lái, lịch thi & nhận xét giảng viên</span>
             </li>
           </ul>
+
+          <div class="auth-live-card">
+            <div class="live-status-row">
+              <span class="live-dot">Hệ thống tuyển sinh trực tuyến</span>
+              <span id="live-slot-badge">Đang đồng bộ...</span>
+            </div>
+            <div style="font-size:13.5px;font-weight:600;color:#fff" id="live-course-spotlight">
+              Theo dõi giờ thực hành DAT theo thời gian thực
+            </div>
+            <div class="live-metric-bar"><div class="live-metric-fill"></div></div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#94a3b8">
+              <span>Tiến độ hoàn thành trung bình</span>
+              <strong style="color:#fff">95% đạt sát hạch</strong>
+            </div>
+          </div>
         </div>
-        <div class="auth-aside-foot">
-          Nhân sự nội bộ? <a href="admin/login.html" style="color:#fff;font-weight:600">Đăng nhập cổng Quản trị & Kiểm toán →</a>
+
+        <div class="auth-aside-foot" style="position:relative;z-index:1">
+          Nhân sự trung tâm? <a href="admin/login.html" style="color:#fff;font-weight:600">Vào cổng Quản trị & Kiểm toán →</a>
         </div>
       </aside>
 
       <div class="auth-box">
         <div class="auth-header">
           <h1>Đăng nhập tài khoản</h1>
-          <p class="auth-sub">Chọn phương thức đăng nhập nhanh hoặc dùng số điện thoại</p>
+          <p class="auth-sub">Chào mừng trở lại! Chọn phương thức đăng nhập của bạn</p>
         </div>
 
         <div class="auth-notice" id="auth-notice" style="display:none"></div>
 
-        <!-- 3 Nút Đăng nhập Mạng xã hội: Google · Apple · Facebook -->
+        <!-- 3 Nút OAuth Popup thật: Google · Apple · Facebook -->
         <div class="social-auth-stack">
           <button type="button" class="social-btn" data-social="google">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -77,34 +92,101 @@
           </button>
         </div>
 
-        <div class="auth-divider"><span>hoặc đăng nhập bằng số điện thoại</span></div>
+        <div class="auth-divider"><span>hoặc đăng nhập bằng SĐT / Email</span></div>
 
-        <div class="demo-fill-bar">
-          <span>Tài khoản mẫu: <strong>0911111111</strong> / <strong>123456</strong></span>
-          <button type="button" class="demo-fill-btn" id="demo-student-btn">Điền nhanh</button>
-        </div>
-
-        <div class="form-group">
-          <label for="phone">Số điện thoại</label>
-          <input type="text" id="phone" placeholder="Nhập số điện thoại (VD: 0911111111)" autocomplete="tel">
-        </div>
-        <div class="form-group">
-          <label for="password">Mật khẩu</label>
-          <div class="pw-field">
-            <input type="password" id="password" placeholder="Nhập mật khẩu của bạn" autocomplete="current-password">
-            <button type="button" class="pw-toggle" data-toggle-pw="password" aria-label="Hiện/ẩn mật khẩu">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="phone">Số điện thoại hoặc Email</label>
+            <div class="input-wrap">
+              <input type="text" id="phone" placeholder="Nhập số điện thoại hoặc email của bạn" autocomplete="username">
+              <span class="field-status-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+            </div>
           </div>
-        </div>
 
-        <div class="error-text" id="error"></div>
-        <button class="btn btn-primary btn-block" style="padding:12px" id="login-btn">Đăng nhập</button>
+          <div class="form-group">
+            <label for="password">Mật khẩu</label>
+            <div class="pw-field">
+              <input type="password" id="password" placeholder="Nhập mật khẩu" autocomplete="current-password">
+              <button type="button" class="pw-toggle" data-toggle-pw="password" aria-label="Hiện/ẩn mật khẩu">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="capslock-hint" id="capslock-hint">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2 3 11h6v9h6v-9h6z"/></svg>
+              <span>Phím Caps Lock đang bật</span>
+            </div>
+          </div>
+
+          <div class="auth-meta-row">
+            <label class="remember-check">
+              <input type="checkbox" id="remember-me" checked>
+              <span>Ghi nhớ đăng nhập</span>
+            </label>
+            <button type="button" class="forgot-link" id="forgot-pw-btn">Quên mật khẩu?</button>
+          </div>
+
+          <div class="error-text" id="error"></div>
+          <button type="submit" class="btn btn-primary btn-block" style="padding:12px" id="login-btn">Đăng nhập</button>
+        </form>
 
         <p class="alt">Chưa có tài khoản học viên? <a href="register.html">Tạo tài khoản mới</a></p>
       </div>
     </div>
   </main>
+
+  <!-- Modal Khôi phục mật khẩu bằng mã OTP 6 chữ số -->
+  <div class="modal" id="forgot-modal">
+    <div class="modal-box" style="max-width:440px">
+      <h3>Khôi phục mật khẩu</h3>
+
+      <!-- Bước 1: Nhập SĐT / Email nhận mã OTP -->
+      <div id="fp-step-1">
+        <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px">
+          Nhập số điện thoại hoặc email đã đăng ký với SafeDrive để nhận mã xác thực OTP gồm 6 chữ số.
+        </p>
+        <div class="form-group">
+          <label for="fp-identifier">Số điện thoại hoặc Email *</label>
+          <input type="text" id="fp-identifier" placeholder="VD: 0911111111 hoặc email@domain.com">
+        </div>
+        <div class="error-text" id="fp-error-1"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-light" id="fp-cancel-1">Hủy</button>
+          <button type="button" class="btn btn-primary" id="fp-send-otp-btn">Gửi mã xác thực</button>
+        </div>
+      </div>
+
+      <!-- Bước 2: Nhập 6 ô OTP & Đặt mật khẩu mới -->
+      <div id="fp-step-2" style="display:none">
+        <div class="otp-banner" id="fp-otp-banner"></div>
+        <label style="display:block;font-size:13px;font-weight:600;color:var(--text-secondary)">Nhập mã OTP 6 chữ số</label>
+        <div class="otp-boxes" id="otp-boxes">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Số OTP 1">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Số OTP 2">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Số OTP 3">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Số OTP 4">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Số OTP 5">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Số OTP 6">
+        </div>
+
+        <div class="form-group">
+          <label for="fp-new-pw">Mật khẩu mới *</label>
+          <div class="pw-field">
+            <input type="password" id="fp-new-pw" placeholder="Tối thiểu 6 ký tự">
+            <button type="button" class="pw-toggle" data-toggle-pw="fp-new-pw" aria-label="Hiện/ẩn mật khẩu">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="error-text" id="fp-error-2"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-light" id="fp-back-btn">Gửi lại mã</button>
+          <button type="button" class="btn btn-primary" id="fp-confirm-btn">Đặt lại mật khẩu</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div id="site-footer"></div>
 

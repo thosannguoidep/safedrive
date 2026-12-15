@@ -26,6 +26,8 @@ function daysFromNow(n) {
   return d;
 }
 
+const OID = (hexSuffix) => "675f0000000000000000" + String(hexSuffix).padStart(4, "0");
+
 async function seedSampleData({ clearExisting = false } = {}) {
   if (clearExisting) {
     await Promise.all(ALL_MODELS.map((m) => m.deleteMany({})));
@@ -37,39 +39,39 @@ async function seedSampleData({ clearExisting = false } = {}) {
   const pw = await bcrypt.hash("123456", 10);
 
   const [admin, gv1, gv2, auditor] = await User.create([
-    { username: "admin", password: pw, full_name: "Nguyễn Văn Quản", role: "admin", phone: "0900000001" },
-    { username: "gv.hung", password: pw, full_name: "Trần Quốc Hùng", role: "instructor", phone: "0900000002" },
-    { username: "gv.lan", password: pw, full_name: "Lê Thị Lan", role: "instructor", phone: "0900000003" },
-    { username: "kt.mai", password: pw, full_name: "Đỗ Thị Mai", role: "auditor", phone: "0900000004" },
+    { _id: OID("0001"), username: "admin", password: pw, full_name: "Nguyễn Văn Quản", role: "admin", phone: "0900000001" },
+    { _id: OID("0002"), username: "gv.hung", password: pw, full_name: "Trần Quốc Hùng", role: "instructor", phone: "0900000002" },
+    { _id: OID("0003"), username: "gv.lan", password: pw, full_name: "Lê Thị Lan", role: "instructor", phone: "0900000003" },
+    { _id: OID("0004"), username: "kt.mai", password: pw, full_name: "Đỗ Thị Mai", role: "auditor", phone: "0900000004" },
   ]);
 
   const cats = await Category.create([
-    { name: "Hạng B1", description: "Ô tô số tự động đến 9 chỗ (không hành nghề)" },
-    { name: "Hạng B2", description: "Ô tô đến 9 chỗ, xe tải dưới 3.5 tấn, có hành nghề" },
-    { name: "Hạng C", description: "Ô tô tải trên 3.5 tấn" },
+    { _id: OID("0101"), name: "Hạng B1", description: "Ô tô số tự động đến 9 chỗ (không hành nghề)" },
+    { _id: OID("0102"), name: "Hạng B2", description: "Ô tô đến 9 chỗ, xe tải dưới 3.5 tấn, có hành nghề" },
+    { _id: OID("0103"), name: "Hạng C", description: "Ô tô tải trên 3.5 tấn" },
   ]);
 
   const courses = await Course.create([
     {
-      category_id: cats[0]._id, name: "Khóa B1 số tự động - Cấp tốc", license_type: "B1",
+      _id: OID("0201"), category_id: cats[0]._id, name: "Khóa B1 số tự động - Cấp tốc", license_type: "B1",
       description: "Lộ trình học ngắn hạn dành cho người đi làm, học lý thuyết online và thực hành buổi tối.",
       tuition_fee: 11500000, theory_hours: 136, practice_hours: 56, max_students: 25,
       enrolled_count: 2, start_date: daysFromNow(10),
     },
     {
-      category_id: cats[1]._id, name: "Khóa B2 số sàn - Tiêu chuẩn", license_type: "B2",
+      _id: OID("0202"), category_id: cats[1]._id, name: "Khóa B2 số sàn - Tiêu chuẩn", license_type: "B2",
       description: "Khóa học đầy đủ lý thuyết, sa hình, đường trường với xe số sàn.",
       tuition_fee: 14500000, theory_hours: 168, practice_hours: 84, max_students: 30,
       enrolled_count: 3, start_date: daysFromNow(15),
     },
     {
-      category_id: cats[1]._id, name: "Khóa B2 - Kèm cặp 1 kèm 1", license_type: "B2",
+      _id: OID("0203"), category_id: cats[1]._id, name: "Khóa B2 - Kèm cặp 1 kèm 1", license_type: "B2",
       description: "Giáo viên kèm riêng, lịch học linh hoạt theo yêu cầu học viên.",
       tuition_fee: 18000000, theory_hours: 168, practice_hours: 100, max_students: 10,
       enrolled_count: 0, start_date: daysFromNow(7),
     },
     {
-      category_id: cats[2]._id, name: "Khóa hạng C - Xe tải", license_type: "C",
+      _id: OID("0204"), category_id: cats[2]._id, name: "Khóa hạng C - Xe tải", license_type: "C",
       description: "Đào tạo lái xe tải trên 3.5 tấn, phù hợp học viên muốn hành nghề vận tải.",
       tuition_fee: 17500000, theory_hours: 168, practice_hours: 94, max_students: 20,
       enrolled_count: 1, start_date: daysFromNow(30),
@@ -77,15 +79,15 @@ async function seedSampleData({ clearExisting = false } = {}) {
   ]);
 
   const vehicles = await Vehicle.create([
-    { plate_number: "30A-123.45", type: "Số sàn", license_type: "B2", status: "available" },
-    { plate_number: "30A-678.90", type: "Số tự động", license_type: "B1", status: "available" },
-    { plate_number: "29C-111.22", type: "Xe tải", license_type: "C", status: "maintenance", note: "Đang bảo dưỡng định kỳ" },
+    { _id: OID("0301"), plate_number: "30A-123.45", type: "Số sàn", license_type: "B2", status: "available" },
+    { _id: OID("0302"), plate_number: "30A-678.90", type: "Số tự động", license_type: "B1", status: "available" },
+    { _id: OID("0303"), plate_number: "29C-111.22", type: "Xe tải", license_type: "C", status: "maintenance", note: "Đang bảo dưỡng định kỳ" },
   ]);
 
   const students = await Student.create([
-    { full_name: "Phạm Minh Tuấn", phone: "0911111111", email: "tuan@example.com", id_card_no: "001200000001", address: "Hải Phòng", password: pw },
-    { full_name: "Nguyễn Thị Hoa", phone: "0922222222", email: "hoa@example.com", id_card_no: "001200000002", address: "Hà Nội", password: pw },
-    { full_name: "Vũ Đức Anh", phone: "0933333333", email: "anh@example.com", id_card_no: "001200000003", address: "Hải Dương", password: pw },
+    { _id: OID("0401"), full_name: "Phạm Minh Tuấn", phone: "0911111111", email: "tuan@example.com", id_card_no: "001200000001", address: "Hải Phòng", password: pw },
+    { _id: OID("0402"), full_name: "Nguyễn Thị Hoa", phone: "0922222222", email: "hoa@example.com", id_card_no: "001200000002", address: "Hà Nội", password: pw },
+    { _id: OID("0403"), full_name: "Vũ Đức Anh", phone: "0933333333", email: "anh@example.com", id_card_no: "001200000003", address: "Hải Dương", password: pw },
   ]);
 
   const enrollments = await Enrollment.create([
