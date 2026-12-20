@@ -39,8 +39,15 @@ async function seedSampleData({ clearExisting = false } = {}) {
   if (clearExisting) {
     await Promise.all(ALL_MODELS.map((m) => m.deleteMany({})));
   } else {
-    const count = await Course.countDocuments();
-    if (count > 0) return false;
+    const [courseCount, userCount] = await Promise.all([
+      Course.countDocuments(),
+      User.countDocuments(),
+    ]);
+    if (courseCount > 0 && userCount > 0) return false;
+    // Nếu lần chạy trước bị ngắt giữa chừng (có users nhưng chưa kịp tạo courses), dọn sạch rồi nạp trọn vẹn 1 lần
+    if (userCount > 0 || courseCount > 0) {
+      await Promise.all(ALL_MODELS.map((m) => m.deleteMany({})));
+    }
   }
 
   const pw = await bcrypt.hash("123456", 10);

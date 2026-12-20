@@ -21,21 +21,34 @@ async function connectDB() {
     const isVercelWithoutMongoUri = Boolean(process.env.VERCEL && !HAS_CLOUD_MONGO_URI);
 
     if (!isVercelWithoutMongoUri) {
+      let mongoConnected = false;
       try {
         await mongoose.connect(MONGO_URI, {
           dbName: process.env.MONGODB_DB || "safedrive",
           maxPoolSize: 10,
           serverSelectionTimeoutMS: HAS_CLOUD_MONGO_URI ? 8000 : 2000,
         });
+        mongoConnected = true;
         console.log("[MongoDB] Đã kết nối MongoDB thành công.");
-        // Nếu cụm MongoDB Atlas mới khởi tạo chưa có dữ liệu, tự nạp bộ dữ liệu thực tế ban đầu
-        if (process.env.AUTO_SEED !== "false") {
-          const seeded = await seedSampleData({ clearExisting: false });
-          if (seeded) console.log("[MongoDB] Đã tự động nạp bộ dữ liệu thực tế ban đầu lên MongoDB.");
-        }
-        return;
       } catch (err) {
         console.warn("[MongoDB] Không kết nối được MongoDB (" + err.message + ") -> Chuyển sang chế độ In-Memory Store kèm dữ liệu mẫu.");
+      }
+
+      if (mongoConnected) {
+        if (process.env.AUTO_SEED !== "false") {
+          try {
+            const seeded = await seedSampleData({ clearExisting: false });
+            if (seeded) console.log("[MongoDB] Đã tự động nạp bộ dữ liệu thực tế ban đầu lên MongoDB.");
+          } catch (seedErr) {
+            // Nếu 2 serverless instance khởi tạo đồng thời gặp E11000, bỏ qua an toàn và giữ nguyên kết nối MongoDB thật
+            if (seedErr && seedErr.code === 11000) {
+              console.log("[MongoDB] Một tiến trình song song khác đã khởi tạo dữ liệu mẫu trước đó.");
+            } else {
+              console.error("[MongoDB] Cảnh báo khi nạp dữ liệu mẫu ban đầu:", seedErr.message);
+            }
+          }
+        }
+        return;
       }
     } else {
       console.log("[Database] Chưa cấu hình MONGODB_URI / MONGO_URI trên Vercel -> Tự động chạy chế độ In-Memory Store.");
