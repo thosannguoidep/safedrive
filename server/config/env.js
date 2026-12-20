@@ -4,7 +4,8 @@ require("dotenv").config({ path: path.resolve(__dirname, "../../.env") });
 const DEFAULT_GOOGLE_CLIENT_ID =
   "1078992849208-ledtetohr4nktgeq80t9f50o6k7ogtlt.apps.googleusercontent.com";
 
-const RAW_CLOUD_MONGO_URI = (process.env.MONGODB_URI || process.env.MONGO_URI || "").trim();
+// Ưu tiên MONGO_URI cấu hình trực tiếp (cụm SafeDrive trong nguyễn's Org), dự phòng MONGODB_URI
+const RAW_CLOUD_MONGO_URI = (process.env.MONGO_URI || process.env.MONGODB_URI || "").trim();
 
 module.exports = {
   NODE_ENV: process.env.NODE_ENV || "development",

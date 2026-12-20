@@ -82,6 +82,7 @@ function getDatabaseStatus() {
       mode: HAS_CLOUD_MONGO_URI ? "mongodb-cloud" : "mongodb-local",
       connected: true,
       dbName: mongoose.connection.name || "safedrive",
+      host: mongoose.connection.host || "",
     };
   }
   return {
