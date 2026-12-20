@@ -598,42 +598,56 @@ body {
   margin-bottom: 24px;
 }
 
-.demo-accounts {
-  margin-top: 18px;
-  padding: 12px 14px;
+/* ---------- Security Gate Locked / Unlocked States ---------- */
+.gate-locked-state {
+  text-align: center;
+  padding: 18px 12px 10px;
   background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  font-size: 12.5px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 14px;
+  margin-bottom: 6px;
+}
+
+.gate-locked-badge {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 1px solid #fed7aa;
+  color: var(--accent-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.gate-locked-state h2 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.gate-locked-state p {
+  font-size: 13px;
   color: var(--muted);
-  line-height: 1.65;
+  line-height: 1.6;
+  margin-bottom: 8px;
 }
 
-.demo-role-chips {
+.gate-unlocked-pill {
   display: flex;
-  gap: 6px;
-  margin-top: 8px;
-  flex-wrap: wrap;
-}
-
-.demo-role-chip {
-  flex: 1;
-  background: var(--white);
-  border: 1px solid var(--border-strong);
-  border-radius: 7px;
-  padding: 6px 8px;
-  font-family: inherit;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success);
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.demo-role-chip:hover {
-  background: var(--primary-soft);
-  border-color: #93c5fd;
-  color: var(--primary);
+  margin-bottom: 18px;
 }
 
 .pw-field {

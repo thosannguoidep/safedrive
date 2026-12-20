@@ -155,12 +155,12 @@ function renderFooter() {
             </ul>
           </div>
           <div class="footer-col">
-            <h4>Học viên & Nội bộ</h4>
+            <h4>Dành cho Học viên</h4>
             <ul class="footer-links">
+              <li><a href="courses.html">Danh sách khóa đào tạo</a></li>
               <li><a href="my-schedule.html" data-require-student="my-schedule.html">Tra cứu lịch học & công nợ</a></li>
               <li><a href="cart.html" data-require-student="cart.html">Giỏ đăng ký khóa học</a></li>
               <li><a href="contact.html">Gửi yêu cầu tư vấn</a></li>
-              <li><a href="admin/login.html">Cổng Giáo viên & Kiểm toán</a></li>
             </ul>
           </div>
           <div class="footer-col">
@@ -192,7 +192,156 @@ function renderFooter() {
       }
     });
   });
+
+  // Cử chỉ bí mật dự phòng cho thiết bị cảm ứng (chạm nhanh 5 lần vào biểu tượng logo dưới Footer)
+  const footerMark = el.querySelector(".footer-brand .logo-mark");
+  if (footerMark) {
+    let tapCount = 0;
+    let tapTimer = null;
+    footerMark.addEventListener("click", (e) => {
+      tapCount += 1;
+      clearTimeout(tapTimer);
+      if (tapCount >= 5) {
+        e.preventDefault();
+        e.stopPropagation();
+        tapCount = 0;
+        triggerStaffSecurityPortal();
+        return;
+      }
+      tapTimer = setTimeout(() => {
+        tapCount = 0;
+      }, 1600);
+    });
+  }
 }
+
+// ===== Cổng Bảo mật Nội bộ kích hoạt bằng Phím tắt bí mật (Ctrl + Alt + A / Alt + Shift + A) =====
+function triggerStaffSecurityPortal() {
+  try {
+    sessionStorage.setItem("sd_staff_gate_unlocked", "1");
+  } catch (e) {
+    // ignore
+  }
+
+  const user = Session.getUser();
+  if (user && ["admin", "instructor", "auditor"].includes(user.role)) {
+    location.href = user.role === "auditor" ? "admin/audit.html" : "admin/dashboard.html";
+    return;
+  }
+
+  let modal = document.getElementById("staff-security-modal");
+  if (modal && modal.classList.contains("open")) {
+    modal.classList.remove("open");
+    return;
+  }
+
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "staff-security-modal";
+    modal.className = "modal";
+    modal.innerHTML = `
+      <div class="modal-box staff-vault-box" role="dialog" aria-modal="true" aria-labelledby="staff-vault-title">
+        <div class="staff-vault-banner">
+          <div class="staff-vault-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <rect x="9" y="10" width="6" height="5" rx="1"/>
+              <path d="M10 10V8.5a2 2 0 1 1 4 0V10"/>
+            </svg>
+          </div>
+          <div>
+            <div class="staff-vault-kicker">CỔNG BẢO MẬT NỘI BỘ</div>
+            <h3 id="staff-vault-title">Xác thực Điều hành SafeDrive</h3>
+          </div>
+          <button type="button" class="staff-vault-close" id="staff-vault-close" aria-label="Đóng">✕</button>
+        </div>
+
+        <form id="staff-vault-form" class="staff-vault-body" novalidate>
+          <p class="staff-vault-desc">
+            Khu vực giới hạn cho <strong>Quản trị viên</strong>, <strong>Giảng viên</strong> và <strong>Kiểm toán viên</strong>. Nhập tài khoản nội bộ để vào thẳng bảng điều khiển.
+          </p>
+
+          <div class="form-group">
+            <label for="staff-vault-user">Tên đăng nhập nội bộ</label>
+            <input type="text" id="staff-vault-user" placeholder="Nhập mã nhân sự / tên đăng nhập" autocomplete="username">
+          </div>
+
+          <div class="form-group">
+            <label for="staff-vault-pass">Mật khẩu</label>
+            <div class="pw-field">
+              <input type="password" id="staff-vault-pass" placeholder="Nhập mật khẩu bảo mật" autocomplete="current-password">
+              <button type="button" class="pw-toggle" id="staff-vault-pw-toggle" aria-label="Hiện/ẩn mật khẩu">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="error-text" id="staff-vault-error"></div>
+
+          <button type="submit" class="btn btn-block" style="padding:11px" id="staff-vault-submit">
+            Xác thực &amp; Mở Cổng điều hành
+          </button>
+
+          <div class="staff-vault-foot">
+            <a href="admin/login.html">Mở trang cổng nội bộ riêng →</a>
+            <span>Nhấn <kbd>Esc</kbd> để đóng</span>
+          </div>
+        </form>
+      </div>`;
+    document.body.appendChild(modal);
+
+    const closeVault = () => {
+      modal.classList.remove("open");
+      document.getElementById("staff-vault-pass").value = "";
+      document.getElementById("staff-vault-error").textContent = "";
+    };
+
+    document.getElementById("staff-vault-close").addEventListener("click", closeVault);
+    document.getElementById("staff-vault-pw-toggle").addEventListener("click", () => {
+      const pwInput = document.getElementById("staff-vault-pass");
+      pwInput.type = pwInput.type === "password" ? "text" : "password";
+    });
+
+    document.getElementById("staff-vault-form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const errEl = document.getElementById("staff-vault-error");
+      errEl.textContent = "";
+      const username = document.getElementById("staff-vault-user").value.trim();
+      const password = document.getElementById("staff-vault-pass").value;
+      if (!username || !password) {
+        errEl.textContent = "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu nội bộ";
+        return;
+      }
+      const btn = document.getElementById("staff-vault-submit");
+      btn.disabled = true;
+      btn.textContent = "Đang xác thực bảo mật...";
+      try {
+        const data = await api("/auth/staff-login", { method: "POST", body: { username, password } });
+        Session.save(data.token, data.user);
+        location.href = data.user.role === "auditor" ? "admin/audit.html" : "admin/dashboard.html";
+      } catch (err) {
+        errEl.textContent = err.message || "Xác thực thất bại";
+        btn.disabled = false;
+        btn.textContent = "Xác thực & Mở Cổng điều hành";
+      }
+    });
+  }
+
+  document.getElementById("staff-vault-pass").value = "";
+  document.getElementById("staff-vault-error").textContent = "";
+  modal.classList.add("open");
+  setTimeout(() => {
+    const userField = document.getElementById("staff-vault-user");
+    if (userField) userField.focus();
+  }, 60);
+}
+
+document.addEventListener("keydown", (e) => {
+  if (typeof isStaffSecurityShortcut === "function" && isStaffSecurityShortcut(e)) {
+    e.preventDefault();
+    triggerStaffSecurityPortal();
+  }
+});
 
 document.addEventListener("DOMContentLoaded", () => {
   renderHeader();

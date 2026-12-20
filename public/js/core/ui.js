@@ -25,6 +25,16 @@ function closeModal(id) {
   if (el) el.classList.remove("open");
 }
 
+// Nhận diện tổ hợp phím tắt bảo mật nội bộ: Ctrl + Alt + A (hoặc Cmd + Alt + A trên Mac, dự phòng Alt + Shift + A)
+function isStaffSecurityShortcut(e) {
+  if (!e) return false;
+  const isKeyA = e.code === "KeyA" || (typeof e.key === "string" && e.key.toLowerCase() === "a");
+  if (!isKeyA) return false;
+  const ctrlAlt = (e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey;
+  const altShift = e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey;
+  return ctrlAlt || altShift;
+}
+
 // Hộp thoại xác nhận Đăng xuất đồng bộ cho cả Cổng Học viên và Cổng Quản trị
 function confirmLogout(options = {}) {
   const redirectUrl = options.redirectUrl || "index.html";
@@ -71,6 +81,9 @@ function confirmLogout(options = {}) {
     if (typeof Session !== "undefined") Session.clear();
     try {
       sessionStorage.setItem("sd_flash_toast", "Đã đăng xuất tài khoản an toàn");
+      if (options.isStaff) {
+        sessionStorage.setItem("sd_staff_gate_unlocked", "1");
+      }
     } catch (e) {
       // ignore
     }

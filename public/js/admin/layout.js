@@ -148,12 +148,26 @@ function initAdmin(pageKey, title) {
   };
   document.getElementById("admin-logout").addEventListener("click", triggerStaffLogout);
   document.getElementById("topbar-logout").addEventListener("click", triggerStaffLogout);
+
+  // Nhấn lại phím tắt Ctrl + Alt + A (hoặc Alt + Shift + A) trong trang Admin để chuyển nhanh về trang Học viên
+  document.addEventListener("keydown", (e) => {
+    if (typeof isStaffSecurityShortcut === "function" && isStaffSecurityShortcut(e)) {
+      e.preventDefault();
+      location.href = "../index.html";
+    }
+  });
+
   return user;
 }
 
 function handleAdminError(err) {
   if (err.status === 401 || (err.status === 403 && /khóa/i.test(err.message))) {
     Session.clear();
+    try {
+      sessionStorage.setItem("sd_staff_gate_unlocked", "1");
+    } catch (e) {
+      // ignore
+    }
     location.href = "login.html";
     return;
   }

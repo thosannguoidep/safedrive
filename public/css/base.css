@@ -540,3 +540,108 @@ table.data td .btn {
 .toast.success {
   background: #047857;
 }
+
+/* ---------- Secret Staff Security Vault Modal ---------- */
+.staff-vault-box {
+  max-width: 430px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+}
+
+.staff-vault-banner {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 20px 22px;
+  color: var(--white);
+  background:
+    radial-gradient(circle at 85% 20%, rgba(249, 115, 22, 0.25) 0%, transparent 55%),
+    linear-gradient(135deg, var(--primary-950) 0%, var(--primary-900) 65%, #172e73 100%);
+  position: relative;
+}
+
+.staff-vault-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: rgba(249, 115, 22, 0.18);
+  border: 1px solid rgba(251, 146, 60, 0.4);
+  color: #fdba74;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.staff-vault-kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #fdba74;
+  margin-bottom: 2px;
+}
+
+.staff-vault-banner h3 {
+  color: var(--white);
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.staff-vault-close {
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #cbd5e1;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.staff-vault-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--white);
+}
+
+.staff-vault-body {
+  padding: 22px 24px 20px;
+}
+
+.staff-vault-desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+
+.staff-vault-foot {
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.staff-vault-foot kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+}

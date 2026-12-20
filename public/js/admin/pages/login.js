@@ -3,7 +3,30 @@ if (existing && ["admin", "instructor", "auditor"].includes(existing.role)) {
   location.href = existing.role === "auditor" ? "audit.html" : "dashboard.html";
 }
 
+const lockedBox = document.getElementById("staff-gate-locked");
+const loginArea = document.getElementById("staff-login-area");
+
+function unlockStaffGate(notify) {
+  try {
+    sessionStorage.setItem("sd_staff_gate_unlocked", "1");
+  } catch (e) {
+    // ignore
+  }
+  if (lockedBox) lockedBox.style.display = "none";
+  if (loginArea) loginArea.style.display = "block";
+  if (notify && typeof toast === "function") {
+    toast("Đã mở khóa cổng xác thực nội bộ", "success");
+  }
+  setTimeout(() => {
+    const userField = document.getElementById("username");
+    if (userField) userField.focus();
+  }, 50);
+}
+
 try {
+  if (sessionStorage.getItem("sd_staff_gate_unlocked") === "1") {
+    unlockStaffGate(false);
+  }
   const flash = sessionStorage.getItem("sd_flash_toast");
   if (flash && typeof toast === "function") {
     sessionStorage.removeItem("sd_flash_toast");
@@ -13,13 +36,31 @@ try {
   // ignore
 }
 
-document.querySelectorAll("[data-demo-user]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.getElementById("username").value = btn.dataset.demoUser;
-    document.getElementById("password").value = "123456";
-    document.getElementById("error").textContent = "";
-  });
+document.addEventListener("keydown", (e) => {
+  if (typeof isStaffSecurityShortcut === "function" && isStaffSecurityShortcut(e)) {
+    e.preventDefault();
+    unlockStaffGate(true);
+  }
 });
+
+// Cử chỉ dự phòng trên điện thoại: chạm nhanh 5 lần vào biểu tượng logo SafeDrive
+const brandMark = document.querySelector(".login-brand .brand-mark");
+if (brandMark) {
+  let tapCount = 0;
+  let tapTimer = null;
+  brandMark.addEventListener("click", () => {
+    tapCount += 1;
+    clearTimeout(tapTimer);
+    if (tapCount >= 5) {
+      tapCount = 0;
+      unlockStaffGate(true);
+      return;
+    }
+    tapTimer = setTimeout(() => {
+      tapCount = 0;
+    }, 1600);
+  });
+}
 
 const pwToggle = document.getElementById("staff-pw-toggle");
 if (pwToggle) {
