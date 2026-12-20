@@ -10,10 +10,30 @@ const stLabel = {
 };
 
 let allEnrollments = [];
+let allVehicles = [];
 
 if (isInstructor) {
   const createCard = document.getElementById("create-schedule-card");
   if (createCard) createCard.style.display = "none";
+}
+
+function syncVehiclesForSelectedCourse() {
+  const courseSel = document.getElementById("s-course");
+  const vehSel = document.getElementById("s-vehicle");
+  const selectedOpt = courseSel.selectedOptions && courseSel.selectedOptions[0];
+  const courseLic = selectedOpt ? String(selectedOpt.dataset.lic || "").toUpperCase() : "";
+
+  const eligible = allVehicles.filter((v) => {
+    if (v.status === "maintenance") return false;
+    if (!courseLic) return true;
+    return String(v.license_type || "").toUpperCase() === courseLic;
+  });
+
+  vehSel.innerHTML =
+    '<option value="">-- Không gán xe cụ thể --</option>' +
+    eligible
+      .map((v) => `<option value="${v._id}">${escapeHtml(v.plate_number)} (${escapeHtml(v.type)} · Hạng ${escapeHtml(v.license_type)})</option>`)
+      .join("");
 }
 
 function syncCoursesForSelectedStudent() {
@@ -38,9 +58,10 @@ function syncCoursesForSelectedStudent() {
   } else {
     courseSel.disabled = false;
     courseSel.innerHTML = enrolledCourses
-      .map((c) => `<option value="${c._id}">${escapeHtml(c.name)}</option>`)
+      .map((c) => `<option value="${c._id}" data-lic="${escapeHtml(c.license_type || "")}">${escapeHtml(c.name)} (Hạng ${escapeHtml(c.license_type || "")})</option>`)
       .join("");
   }
+  syncVehiclesForSelectedCourse();
 }
 
 async function loadOptions() {
@@ -51,6 +72,7 @@ async function loadOptions() {
     api("/vehicles"),
   ]);
   allEnrollments = enrollments;
+  allVehicles = vehicles;
 
   const opt = (list, label) => list.map((x) => `<option value="${x._id}">${escapeHtml(label(x))}</option>`).join("");
   // Chỉ tài khoản Giáo viên/HLV đang hoạt động mới đứng lớp dạy thực hành
@@ -59,14 +81,12 @@ async function loadOptions() {
     (u) => u.full_name
   );
   document.getElementById("s-student").innerHTML = opt(students, (s) => s.full_name + " - " + s.phone);
-  document.getElementById("s-vehicle").innerHTML =
-    '<option value="">-- Không chọn --</option>' +
-    opt(vehicles.filter((v) => v.status !== "maintenance"), (v) => v.plate_number + " (" + v.type + ")");
 
   syncCoursesForSelectedStudent();
 }
 
 document.getElementById("s-student").addEventListener("change", syncCoursesForSelectedStudent);
+document.getElementById("s-course").addEventListener("change", syncVehiclesForSelectedCourse);
 
 async function loadTable() {
   const date = document.getElementById("filter-date").value;

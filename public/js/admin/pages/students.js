@@ -1,4 +1,4 @@
-const user = initAdmin("students", "Học viên & học phí");
+const user = initAdmin("students", "Hồ sơ Học viên & Kết quả sát hạch");
 let enrollments = [];
 let studentsList = [];
 let payingId = null;
@@ -44,11 +44,11 @@ async function loadEnrollments() {
             <td>${debt > 0 ? '<strong style="color:var(--danger)">' + formatMoney(debt) + "</strong>" : "0 đ"}</td>
             <td>${enrollStatus[e.status] || escapeHtml(e.status)}</td>
             <td>${isCancelled ? "-" : resultLabel[e.result] || ""}</td>
-            <td>
-              ${!isCancelled && debt > 0 ? `<button class="btn btn-sm btn-success" data-pay="${e._id}">Thu học phí</button>` : ""}
-              <button class="btn btn-sm btn-light" data-hist="${e._id}">Lịch sử</button>
+            <td style="white-space:nowrap">
               ${!isCancelled ? `<button class="btn btn-sm" data-res="${e._id}">Kết quả thi</button>` : ""}
-              ${canCancel ? `<button class="btn btn-sm btn-danger" data-cancel="${e._id}">Hủy đơn</button>` : ""}
+              <button class="btn btn-sm btn-light" data-hist="${e._id}">Biên lai</button>
+              ${!isCancelled && debt > 0 ? `<a class="btn btn-sm btn-success" href="audit.html">Kế toán thu →</a>` : ""}
+              ${canCancel ? `<button class="btn btn-sm btn-danger" data-cancel="${e._id}">Hủy hồ sơ</button>` : ""}
             </td></tr>`;
         })
         .join("");

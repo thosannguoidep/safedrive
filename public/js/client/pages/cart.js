@@ -28,6 +28,8 @@
     document.getElementById("fee-deposit").textContent = formatMoney(deposit);
     document.getElementById("fee-remaining").textContent = formatMoney(remaining);
     document.getElementById("fee-split-box").style.display = netTotal > 0 ? "block" : "none";
+    const previewAmtEl = document.getElementById("preview-qr-amount");
+    if (previewAmtEl) previewAmtEl.textContent = formatMoney(deposit);
 
     document.querySelectorAll(".promo-chip").forEach((chip) => {
       chip.classList.toggle("active", Boolean(appliedPromo && appliedPromo.code === chip.dataset.promo));
@@ -128,13 +130,26 @@
     updateFeeSummary();
   }
 
-  // Chọn thẻ phương thức đóng học phí
+  // Chọn thẻ phương thức đóng học phí & ẩn/hiện khung xem trước VietQR Techcombank
   document.querySelectorAll(".pay-method-card").forEach((card) => {
     card.addEventListener("click", () => {
       document.querySelectorAll(".pay-method-card").forEach((c) => c.classList.remove("active"));
       card.classList.add("active");
-      document.getElementById("payment-method").value = card.dataset.method;
+      const m = card.dataset.method;
+      document.getElementById("payment-method").value = m;
+      const qrBox = document.getElementById("inline-vietqr-preview");
+      if (qrBox) qrBox.style.display = m === "bank_transfer" ? "grid" : "none";
     });
+  });
+
+  // Hỗ trợ nút Sao chép nhanh STK & Nội dung chuyển khoản
+  document.addEventListener("click", (ev) => {
+    const copyBtn = ev.target && ev.target.closest ? ev.target.closest("[data-copy-text]") : null;
+    if (!copyBtn) return;
+    const txt = copyBtn.dataset.copyText || "";
+    if (navigator.clipboard && txt) {
+      navigator.clipboard.writeText(txt).then(() => toast("Đã sao chép: " + txt, "success"));
+    }
   });
 
   // Xử lý áp mã ưu đãi
@@ -176,21 +191,25 @@
     const courseNames = itemsSnapshot.map((i) => i.name).join(", ");
     const transferMemo = `${codeShort} ${student.phone || student.full_name || "HOCVIEN"}`.trim();
 
-    const qrUrl = `https://img.vietqr.io/image/MB-0900000000-compact2.png?amount=${deposit}&addInfo=${encodeURIComponent(transferMemo)}&accountName=${encodeURIComponent("TRUNG TAM SAFEDRIVE")}`;
-
     const paymentGuideHtml =
       method === "bank_transfer"
         ? `
         <div class="vietqr-guide-box">
           <div class="vietqr-meta">
-            <div style="font-size:12px;font-weight:700;color:var(--primary);margin-bottom:4px">HƯỚNG DẪN CHUYỂN KHOẢN ĐỢT 1 (40% GIỮ CHỈ TIÊU)</div>
-            <div>Ngân hàng: <strong>MB Bank (Quân Đội)</strong></div>
-            <div>Chủ TK: <strong>TRUNG TAM DAO TAO LAI XE SAFEDRIVE</strong></div>
-            <div>Số TK: <strong>0900 000 000</strong></div>
-            <div>Số tiền đợt 1: <strong style="color:var(--accent-dark)">${formatMoney(deposit)}</strong></div>
-            <div>Nội dung CK: <code>${escapeHtml(transferMemo)}</code></div>
+            <div style="font-size:12px;font-weight:800;color:#dc2626;margin-bottom:4px">QUÉT MÃ VIETQR TECHCOMBANK ĐÓNG HỌC PHÍ ĐỢT 1</div>
+            <div>Ngân hàng: <strong>TECHCOMBANK</strong></div>
+            <div>Chủ tài khoản: <strong>NGUYEN QUOC HUNG</strong></div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span>Số tài khoản: <strong>1903 8213 6830 10</strong></span>
+              <button type="button" class="copy-mini-btn" data-copy-text="19038213683010">Sao chép STK</button>
+            </div>
+            <div>Số tiền đợt 1 (40%): <strong style="color:var(--accent-dark)">${formatMoney(deposit)}</strong></div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span>Nội dung CK: <code>${escapeHtml(transferMemo)}</code></span>
+              <button type="button" class="copy-mini-btn" data-copy-text="${escapeHtml(transferMemo)}">Sao chép ND</button>
+            </div>
           </div>
-          <img src="${qrUrl}" alt="Mã VietQR thanh toán học phí" class="vietqr-img" onerror="this.style.display='none'">
+          <img src="images/vietqr-techcombank.jpg" alt="Mã VietQR Techcombank NGUYEN QUOC HUNG" class="vietqr-img">
         </div>`
         : `
         <div class="office-guide-box">

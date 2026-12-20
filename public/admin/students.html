@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Học viên & học phí - SafeDrive Admin</title>
+  <title>Hồ sơ Học viên &amp; Kết quả sát hạch - SafeDrive Admin</title>
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/admin.css">
 </head>
@@ -14,14 +14,16 @@
     <div class="content">
       <div class="toolbar">
         <input type="text" id="search" placeholder="Tìm học viên theo tên / SĐT...">
-        <label><input type="checkbox" id="debt-only"> Chỉ hiển thị học viên còn nợ</label>
+        <label><input type="checkbox" id="debt-only"> Chỉ hiển thị hồ sơ chưa hoàn tất học phí</label>
+        <span class="spacer"></span>
+        <a href="audit.html" class="btn btn-light">Sang Kế toán Thu học phí →</a>
       </div>
       <div class="card">
-        <h2>Đơn đăng ký & công nợ học phí</h2>
+        <h2>Hồ sơ đăng ký khóa học &amp; Kết quả sát hạch</h2>
         <div class="table-wrap"><table class="data" id="enroll-table"></table></div>
       </div>
       <div class="card">
-        <h2>Danh sách học viên</h2>
+        <h2>Danh sách thông tin cá nhân học viên</h2>
         <div class="table-wrap"><table class="data" id="student-table"></table></div>
       </div>
 

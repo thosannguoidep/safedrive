@@ -53,6 +53,63 @@ async function openPaymentReceipts(enrollmentId) {
 }
 
 document.getElementById("ph-close").addEventListener("click", () => closeModal("pay-hist-modal"));
+const sqrCloseBtn = document.getElementById("sqr-close");
+if (sqrCloseBtn) sqrCloseBtn.addEventListener("click", () => closeModal("student-qr-modal"));
+
+document.addEventListener("click", (ev) => {
+  const copyBtn = ev.target && ev.target.closest ? ev.target.closest("[data-copy-text]") : null;
+  if (!copyBtn) return;
+  const txt = copyBtn.dataset.copyText || "";
+  if (navigator.clipboard && txt) {
+    navigator.clipboard.writeText(txt).then(() => toast("Đã sao chép: " + txt, "success"));
+  }
+});
+
+function openStudentQrModal(enrollmentId) {
+  const enroll = currentEnrollments.find((x) => x._id === enrollmentId);
+  if (!enroll) return;
+  const user = Cart.getStudent() || {};
+  const debt = Math.max(0, (enroll.total_fee || 0) - (enroll.paid_amount || 0));
+  const suggestDeposit = enroll.paid_amount === 0 ? Math.round((enroll.total_fee * 0.4) / 100000) * 100000 : debt;
+  const codeShort = "SD-" + String(enroll._id || "").slice(-6).toUpperCase();
+  const memo = `${codeShort} ${user.phone || user.full_name || "HOCVIEN"}`.trim();
+
+  document.getElementById("sqr-body").innerHTML = `
+    <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:12px">
+      Khóa đào tạo: <strong>${escapeHtml(enroll.course_id ? enroll.course_id.name : "")}</strong>
+    </p>
+    <div class="vietqr-guide-box" style="grid-template-columns:1fr;justify-items:center;text-align:center;padding:18px">
+      <img src="images/vietqr-techcombank.jpg" alt="Mã VietQR Techcombank NGUYEN QUOC HUNG" class="vietqr-img" style="width:196px;height:auto;max-height:230px">
+      <div class="vietqr-meta" style="width:100%;text-align:left;margin-top:6px">
+        <div style="font-size:12px;font-weight:800;color:#dc2626;margin-bottom:4px;text-align:center">TECHCOMBANK · VIETQR NAPAS 247</div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #bfdbfe">
+          <span>Chủ tài khoản</span><strong>NGUYEN QUOC HUNG</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed #bfdbfe">
+          <span>Số tài khoản</span>
+          <span><strong>1903 8213 6830 10</strong> <button type="button" class="copy-mini-btn" data-copy-text="19038213683010">Sao chép</button></span>
+        </div>
+        ${
+          enroll.paid_amount === 0
+            ? `<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #bfdbfe">
+                <span>Đóng đợt 1 (40% giữ suất)</span><strong style="color:var(--accent-dark)">${formatMoney(suggestDeposit)}</strong>
+               </div>`
+            : ""
+        }
+        <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #bfdbfe">
+          <span>Tổng học phí còn lại</span><strong style="color:var(--primary)">${formatMoney(debt)}</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0">
+          <span>Nội dung CK</span>
+          <span><code>${escapeHtml(memo)}</code> <button type="button" class="copy-mini-btn" data-copy-text="${escapeHtml(memo)}">Sao chép</button></span>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);line-height:1.55">
+      Sau khi chuyển khoản, bộ phận Kế toán SafeDrive sẽ đối chiếu và cập nhật biên lai điện tử lên hồ sơ của bạn trong giờ làm việc.
+    </p>`;
+  openModal("student-qr-modal");
+}
 
 async function init() {
   if (!Cart.requireStudentAuth({ redirect: "my-schedule.html", notice: "schedule" })) {
@@ -91,7 +148,8 @@ async function init() {
               <td>${debt > 0 ? '<strong style="color:var(--accent-dark)">' + formatMoney(debt) + "</strong>" : '<span style="color:var(--success);font-weight:600">Đã hoàn tất</span>'}</td>
               <td>${statusText[e.status] || escapeHtml(e.status)}</td>
               <td>${e.status === "cancelled" ? "-" : resultText[e.result] || ""}</td>
-              <td>
+              <td style="white-space:nowrap">
+                ${debt > 0 && e.status !== "cancelled" ? `<button class="btn btn-primary btn-sm" data-pay-qr="${e._id}">Đóng học phí (QR)</button>` : ""}
                 <button class="btn btn-light btn-sm" data-receipts="${e._id}">Biên lai</button>
                 ${
                   canCancel
@@ -103,6 +161,9 @@ async function init() {
           })
           .join("");
 
+      eTable.querySelectorAll("[data-pay-qr]").forEach((btn) => {
+        btn.addEventListener("click", () => openStudentQrModal(btn.dataset.payQr));
+      });
       eTable.querySelectorAll("[data-receipts]").forEach((btn) => {
         btn.addEventListener("click", () => openPaymentReceipts(btn.dataset.receipts));
       });

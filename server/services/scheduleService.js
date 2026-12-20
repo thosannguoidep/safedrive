@@ -1,5 +1,6 @@
 const TeachingSchedule = require("../models/TeachingSchedule");
 const Enrollment = require("../models/Enrollment");
+const Course = require("../models/Course");
 const Vehicle = require("../models/Vehicle");
 const User = require("../models/User");
 const { createHttpError } = require("../middleware/errorHandler");
@@ -33,15 +34,16 @@ async function createTeachingSchedule({ instructor_id, student_id, course_id, ve
     throw createHttpError(400, "Ngày học không hợp lệ (YYYY-MM-DD)");
   }
 
-  const [instructor, enrolled] = await Promise.all([
+  const [instructor, enrolled, course] = await Promise.all([
     User.findById(instructor_id),
     Enrollment.findOne({ student_id, course_id, status: { $ne: ENROLLMENT_STATUS.CANCELLED } }),
+    Course.findById(course_id),
   ]);
 
   if (!instructor || instructor.status === USER_STATUS.LOCKED || instructor.role !== ROLES.INSTRUCTOR) {
     throw createHttpError(400, "Chỉ được phân công tài khoản Giáo viên/HLV đang hoạt động đứng lớp");
   }
-  if (!enrolled) {
+  if (!enrolled || !course) {
     throw createHttpError(400, "Học viên chưa đăng ký khóa học này (hoặc đơn đã hủy)");
   }
 
@@ -50,6 +52,14 @@ async function createTeachingSchedule({ instructor_id, student_id, course_id, ve
     if (!vehicle) throw createHttpError(404, "Không tìm thấy xe tập lái");
     if (vehicle.status === VEHICLE_STATUS.MAINTENANCE) {
       throw createHttpError(400, "Xe tập lái đang bảo dưỡng, vui lòng chọn xe khác");
+    }
+    const courseLic = String(course.license_type || "").toUpperCase();
+    const vehLic = String(vehicle.license_type || "").toUpperCase();
+    if (courseLic && vehLic && courseLic !== vehLic) {
+      throw createHttpError(
+        400,
+        `Xe tập ${vehicle.plate_number} (hạng ${vehLic}) không khớp với khóa đào tạo hạng ${courseLic}`
+      );
     }
   }
 

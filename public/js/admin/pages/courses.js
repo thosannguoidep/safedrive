@@ -23,9 +23,15 @@ async function loadTable() {
       courses
         .map(
           (c) => `<tr>
-          <td><strong>${escapeHtml(c.name)}</strong></td>
+          <td>
+            <strong>${escapeHtml(c.name)}</strong>
+            ${c.promo_label ? `<br><small style="color:var(--accent-dark);font-weight:600">${escapeHtml(c.promo_label)}</small>` : ""}
+          </td>
           <td><span class="badge">${escapeHtml(c.license_type)}</span></td>
-          <td>${formatMoney(c.tuition_fee)}</td>
+          <td>
+            <strong>${formatMoney(c.tuition_fee)}</strong>
+            ${c.original_fee > c.tuition_fee ? `<br><small style="text-decoration:line-through;color:var(--muted)">${formatMoney(c.original_fee)}</small>` : ""}
+          </td>
           <td>${c.theory_hours} / ${c.practice_hours}</td>
           <td>${c.enrolled_count} / ${c.max_students}</td>
           <td>${c.status === "open" ? '<span class="badge badge-success">Đang tuyển</span>' : '<span class="badge badge-danger">Đã đóng</span>'}</td>
@@ -64,6 +70,8 @@ function openForm(c) {
   else catSelect.selectedIndex = 0;
   document.getElementById("f-license").value = c ? c.license_type : "";
   document.getElementById("f-fee").value = c ? c.tuition_fee : "";
+  document.getElementById("f-orig-fee").value = c && c.original_fee ? c.original_fee : "";
+  document.getElementById("f-promo-label").value = c && c.promo_label ? c.promo_label : "";
   document.getElementById("f-max").value = c ? c.max_students : 30;
   document.getElementById("f-theory").value = c ? c.theory_hours : "";
   document.getElementById("f-practice").value = c ? c.practice_hours : "";
@@ -88,6 +96,8 @@ document.getElementById("save-btn").addEventListener("click", async () => {
     category_id: val("f-category"),
     license_type: val("f-license").trim().toUpperCase(),
     tuition_fee: Number(val("f-fee")),
+    original_fee: Number(val("f-orig-fee")) || 0,
+    promo_label: val("f-promo-label").trim(),
     max_students: Number(val("f-max")) || 30,
     theory_hours: Number(val("f-theory")),
     practice_hours: Number(val("f-practice")),

@@ -36,7 +36,7 @@ const ADMIN_GROUPS = [
     items: [
       { key: "courses", href: "courses.html", label: "Khóa học", icon: ICONS.courses, roles: ["admin"] },
       { key: "categories", href: "categories.html", label: "Danh mục hạng bằng", icon: ICONS.categories, roles: ["admin"] },
-      { key: "students", href: "students.html", label: "Học viên & Học phí", icon: ICONS.students, roles: ["admin"] },
+      { key: "students", href: "students.html", label: "Hồ sơ Học viên", icon: ICONS.students, roles: ["admin"] },
       { key: "schedule", href: "schedule.html", label: "Lịch dạy thực hành", icon: ICONS.schedule, roles: ["admin", "instructor"] },
       { key: "attendance", href: "attendance.html", label: "Điểm danh thực hành", icon: ICONS.attendance, roles: ["admin", "instructor"] },
       { key: "exams", href: "exams.html", label: "Lịch thi sát hạch", icon: ICONS.exams, roles: ["admin", "instructor"] },

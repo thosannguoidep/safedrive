@@ -9,6 +9,8 @@ function pickCourseFields(body) {
   if (body.license_type !== undefined) payload.license_type = String(body.license_type).trim().toUpperCase();
   if (body.description !== undefined) payload.description = String(body.description).trim();
   if (body.tuition_fee !== undefined) payload.tuition_fee = Number(body.tuition_fee);
+  if (body.original_fee !== undefined) payload.original_fee = Math.max(0, Number(body.original_fee) || 0);
+  if (body.promo_label !== undefined) payload.promo_label = String(body.promo_label || "").trim();
   if (body.theory_hours !== undefined) payload.theory_hours = Number(body.theory_hours);
   if (body.practice_hours !== undefined) payload.practice_hours = Number(body.practice_hours);
   if (body.max_students !== undefined) payload.max_students = Number(body.max_students);
