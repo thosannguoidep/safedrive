@@ -8,6 +8,7 @@ const LICENSE_SUBTITLE = {
   B1: "Xe số tự động · Gia đình",
   B2: "Số sàn & tự động · Kinh doanh",
   C: "Xe tải trên 3.5 tấn · Vận tải",
+  D: "Nâng hạng xe khách 10–30 chỗ",
 };
 
 function courseCardHtml(c) {
@@ -15,7 +16,8 @@ function courseCardHtml(c) {
   const full = slots <= 0 || c.status !== "open";
   const lowSlots = !full && slots <= 8;
   const lic = String(c.license_type || "B1").toUpperCase();
-  const thumbMod = lic === "C" ? "license-c" : lic === "B2" ? "license-b2" : "license-b1";
+  const thumbMod =
+    lic === "D" ? "license-d" : lic === "C" ? "license-c" : lic === "B2" ? "license-b2" : "license-b1";
   const catLabel = c.category_id && c.category_id.name ? c.category_id.name : "Hạng " + lic;
   const subHint = LICENSE_SUBTITLE[lic] || "Đào tạo chuẩn Bộ GTVT";
 

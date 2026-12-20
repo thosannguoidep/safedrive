@@ -524,6 +524,10 @@
   background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 55%, #7c3aed 100%);
 }
 
+.course-card .thumb.license-d {
+  background: linear-gradient(135deg, #064e3b 0%, #047857 55%, #0d9488 100%);
+}
+
 .course-card .thumb::after {
   content: attr(data-license);
   position: absolute;

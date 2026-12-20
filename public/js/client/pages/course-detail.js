@@ -3,7 +3,7 @@ let currentCourse = null;
 let selectedRating = 0;
 let loadedReviews = [];
 
-const DAT_KM_BY_LICENSE = { B1: "710 km", B2: "810 km", C: "825 km" };
+const DAT_KM_BY_LICENSE = { B1: "710 km", B2: "810 km", C: "825 km", D: "710 km nâng hạng" };
 
 function buildCurriculumHtml(c) {
   const lic = String(c.license_type || "B2").toUpperCase();

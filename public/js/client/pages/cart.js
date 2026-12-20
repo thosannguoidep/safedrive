@@ -214,7 +214,7 @@
         : `
         <div class="office-guide-box">
           <strong>Hướng dẫn nộp trực tiếp tại Văn phòng Tuyển sinh:</strong>
-          <p>Bạn đã được giữ suất trên hệ thống với mã hồ sơ <code>${escapeHtml(codeShort)}</code>. Vui lòng ghé văn phòng SafeDrive (Q. Lê Chân, Hải Phòng · 07:30 – 18:00) mang theo CCCD để chụp ảnh hồ sơ miễn phí và đóng học phí đợt 1 (dự kiến <strong>${formatMoney(deposit)}</strong>).</p>
+          <p>Bạn đã được giữ suất trên hệ thống với mã hồ sơ <code>${escapeHtml(codeShort)}</code>. Vui lòng ghé văn phòng SafeDrive (Số 268 Nguyễn Văn Linh, Q. Lê Chân, Hải Phòng · 07:30 – 18:00) mang theo CCCD để chụp ảnh hồ sơ miễn phí và đóng học phí đợt 1 (dự kiến <strong>${formatMoney(deposit)}</strong>).</p>
         </div>`;
 
     document.getElementById("enroll-success-body").innerHTML = `

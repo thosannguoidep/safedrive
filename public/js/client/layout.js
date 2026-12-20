@@ -166,9 +166,9 @@ function renderFooter() {
           <div class="footer-col">
             <h4>Văn phòng tuyển sinh</h4>
             <ul class="footer-links">
-              <li>Hotline: <a href="tel:0900000000" style="color:#fff;font-weight:700">0900 000 000</a></li>
-              <li>Email: contact@safedrive.vn</li>
-              <li>Sân sát hạch: Q. Lê Chân, Hải Phòng</li>
+              <li>Hotline: <a href="tel:0904128688" style="color:#fff;font-weight:700">0904 128 688</a></li>
+              <li>Email: tuyensinh@safedrive.edu.vn</li>
+              <li>Địa chỉ: 268 Nguyễn Văn Linh, Lê Chân, Hải Phòng</li>
               <li>Tiếp nhận hồ sơ: 07:30 – 18:00 (T2 – CN)</li>
             </ul>
           </div>
@@ -354,7 +354,7 @@ window.openPrivacyPolicyModal = function () {
             <li><strong>Mục đích thu thập:</strong> Họ tên, số điện thoại, email và số CCCD chỉ được sử dụng để lập hồ sơ đào tạo, xếp lịch học thực hành DAT, đối soát biên lai học phí và đăng ký danh sách thi sát hạch GPLX với Sở GTVT.</li>
             <li><strong>Phạm vi lưu trữ &amp; bảo mật:</strong> Mật khẩu được băm một chiều (bcrypt), phiên đăng nhập bảo vệ bằng chữ ký số JWT và truyền tải qua giao thức mã hóa TLS.</li>
             <li><strong>Cam kết không chia sẻ:</strong> Tuyệt đối không bán, trao đổi hoặc tiết lộ thông tin học viên cho bất kỳ bên thứ ba thương mại nào.</li>
-            <li><strong>Quyền của học viên:</strong> Bạn có quyền xem, chỉnh sửa hồ sơ cá nhân, tự hủy đơn đăng ký khi đang ở trạng thái chờ xử lý hoặc yêu cầu hỗ trợ xóa dữ liệu qua hotline <strong>0900 000 000</strong>.</li>
+            <li><strong>Quyền của học viên:</strong> Bạn có quyền xem, chỉnh sửa hồ sơ cá nhân, tự hủy đơn đăng ký khi đang ở trạng thái chờ xử lý hoặc yêu cầu hỗ trợ xóa dữ liệu qua hotline <strong>0904 128 688</strong>.</li>
           </ul>
         </div>
         <div class="modal-actions">
@@ -391,9 +391,9 @@ function renderFloatingSupport() {
       <span class="float-zalo-badge">Zalo</span>
       <span class="float-label">Tư vấn chọn khóa</span>
     </a>
-    <a href="tel:0900000000" class="float-btn float-call" title="Gọi trực tiếp Hotline Tuyển sinh 0900 000 000">
+    <a href="tel:0904128688" class="float-btn float-call" title="Gọi trực tiếp Hotline Tuyển sinh 0904 128 688">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-      <span class="float-label">0900 000 000</span>
+      <span class="float-label">0904 128 688</span>
     </a>`;
   document.body.appendChild(wrap);
 }

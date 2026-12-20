@@ -23,27 +23,30 @@ async function loadTable() {
   if (date) params.set("date", date);
   // Giáo viên chỉ điểm danh buổi dạy của mình; Admin xem tất cả
   if (user.role === "instructor") params.set("instructor_id", user.id);
-  document.getElementById("a-hint").textContent =
-    user.role === "instructor" ? "Đang hiển thị các buổi dạy của bạn" : "Đang hiển thị tất cả buổi dạy";
+  const scopeLabel = user.role === "instructor" ? "các buổi dạy được phân công cho bạn" : "tất cả buổi dạy toàn trung tâm";
+  document.getElementById("a-hint").textContent = date
+    ? `Đang lọc ngày ${formatDate(date)} (${scopeLabel})`
+    : `Đang hiển thị toàn bộ lịch các ngày (${scopeLabel})`;
   try {
     list = await api("/schedules?" + params.toString());
     const table = document.getElementById("table");
     if (!list.length) {
-      table.innerHTML = '<tr><td colspan="7" class="empty">Không có buổi học nào trong ngày này.</td></tr>';
+      table.innerHTML = '<tr><td colspan="8" class="empty">Không có buổi học nào trong ngày đã chọn. Nhấn <strong>Tất cả các ngày</strong> để xem toàn bộ lịch.</td></tr>';
       return;
     }
     table.innerHTML =
-      "<tr><th>Giờ</th><th>Học viên</th><th>Khóa học</th><th>Giáo viên</th><th>Xe</th><th>Trạng thái</th><th>Điểm danh</th></tr>" +
+      "<tr><th>Ngày</th><th>Khung giờ</th><th>Học viên</th><th>Khóa học</th><th>Giáo viên</th><th>Xe tập</th><th>Trạng thái</th><th>Điểm danh</th></tr>" +
       list
         .map(
           (s) => `<tr>
-          <td>${escapeHtml(s.start_time)} - ${escapeHtml(s.end_time)}</td>
-          <td><strong>${escapeHtml(s.student_id ? s.student_id.full_name : "")}</strong></td>
-          <td>${escapeHtml(s.course_id ? s.course_id.name : "")}</td>
+          <td>${formatDate(s.date)}</td>
+          <td><strong>${escapeHtml(s.start_time)} - ${escapeHtml(s.end_time)}</strong></td>
+          <td><strong>${escapeHtml(s.student_id ? s.student_id.full_name : "")}</strong><br><small>${escapeHtml(s.student_id ? s.student_id.phone || "" : "")}</small></td>
+          <td>${escapeHtml(s.course_id ? s.course_id.name : "")}<br><small style="color:var(--muted)">${escapeHtml(s.note || "")}</small></td>
           <td>${escapeHtml(s.instructor_id ? s.instructor_id.full_name : "")}</td>
-          <td>${escapeHtml(s.vehicle_id ? s.vehicle_id.plate_number : "-")}</td>
+          <td><strong>${escapeHtml(s.vehicle_id ? s.vehicle_id.plate_number : "-")}</strong></td>
           <td>${stLabel[s.status] || escapeHtml(s.status)}</td>
-          <td>${
+          <td style="white-space:nowrap">${
             s.status === "scheduled"
               ? `<button class="btn btn-sm btn-success" data-present="${s._id}">Có mặt</button>
                  <button class="btn btn-sm btn-danger" data-absent="${s._id}">Vắng</button>`
@@ -102,6 +105,14 @@ document.getElementById("att-save").addEventListener("click", async () => {
 });
 
 document.getElementById("a-date").addEventListener("change", loadTable);
+document.getElementById("a-today-btn").addEventListener("click", () => {
+  document.getElementById("a-date").value = todayLocalISO();
+  loadTable();
+});
+document.getElementById("a-all-btn").addEventListener("click", () => {
+  document.getElementById("a-date").value = "";
+  loadTable();
+});
 
 if (user) {
   document.getElementById("a-date").value = todayLocalISO();
