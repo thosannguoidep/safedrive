@@ -1,5 +1,10 @@
 const express = require("express");
 const router = express.Router();
+const { getDatabaseStatus } = require("../config/db");
+
+router.get("/health", (req, res) => {
+  res.json({ status: "ok", database: getDatabaseStatus() });
+});
 
 router.use("/auth", require("./authRoutes"));
 router.use("/categories", require("./categoryRoutes"));

@@ -1,62 +1,81 @@
 const mongoose = require("mongoose");
-const { MONGO_URI } = require("./env");
+const { MONGO_URI, HAS_CLOUD_MONGO_URI } = require("./env");
 const { activateMemoryModels } = require("./memoryStore");
 const { ALL_MODELS, seedSampleData } = require("../utils/seedData");
 
-let connectionPromise = null;
-let usingMemoryFallback = false;
+// Cache kết nối trên global để tái sử dụng connection pool giữa các lần gọi Vercel Serverless Function
+const globalCache = global.__safedriveMongoCache || (global.__safedriveMongoCache = {
+  promise: null,
+  usingMemoryFallback: false,
+});
 
 async function connectDB() {
-  if (mongoose.connection.readyState === 1 || usingMemoryFallback) {
+  if (mongoose.connection.readyState === 1 || globalCache.usingMemoryFallback) {
     return;
   }
-  if (connectionPromise) {
-    return connectionPromise;
+  if (globalCache.promise) {
+    return globalCache.promise;
   }
 
-  connectionPromise = (async () => {
-    const isVercelWithoutMongoUri = Boolean(process.env.VERCEL && !process.env.MONGO_URI);
+  globalCache.promise = (async () => {
+    const isVercelWithoutMongoUri = Boolean(process.env.VERCEL && !HAS_CLOUD_MONGO_URI);
 
     if (!isVercelWithoutMongoUri) {
       try {
         await mongoose.connect(MONGO_URI, {
-          serverSelectionTimeoutMS: process.env.MONGO_URI ? 6000 : 2000,
+          dbName: process.env.MONGODB_DB || "safedrive",
+          maxPoolSize: 10,
+          serverSelectionTimeoutMS: HAS_CLOUD_MONGO_URI ? 8000 : 2000,
         });
-        console.log("[MongoDB] Đã kết nối:", MONGO_URI);
-        // Nếu DB mới trắng tinh (VD: mới gắn MongoDB Atlas trên Vercel), tự nạp dữ liệu mẫu ban đầu
+        console.log("[MongoDB] Đã kết nối MongoDB thành công.");
+        // Nếu cụm MongoDB Atlas mới khởi tạo chưa có dữ liệu, tự nạp bộ dữ liệu thực tế ban đầu
         if (process.env.AUTO_SEED !== "false") {
           const seeded = await seedSampleData({ clearExisting: false });
-          if (seeded) console.log("[MongoDB] Đã tự động khởi tạo dữ liệu mẫu ban đầu.");
+          if (seeded) console.log("[MongoDB] Đã tự động nạp bộ dữ liệu thực tế ban đầu lên MongoDB.");
         }
         return;
       } catch (err) {
         console.warn("[MongoDB] Không kết nối được MongoDB (" + err.message + ") -> Chuyển sang chế độ In-Memory Store kèm dữ liệu mẫu.");
       }
     } else {
-      console.log("[Database] Chưa cấu hình MONGO_URI trên Vercel -> Tự động chạy chế độ In-Memory Store kèm dữ liệu mẫu.");
+      console.log("[Database] Chưa cấu hình MONGODB_URI / MONGO_URI trên Vercel -> Tự động chạy chế độ In-Memory Store.");
     }
 
-    // Fallback mượt sang In-Memory Store để website luôn hoạt động ngay cả khi chưa cài/gắn MongoDB
     activateMemoryModels(ALL_MODELS);
-    usingMemoryFallback = true;
+    globalCache.usingMemoryFallback = true;
     await seedSampleData({ clearExisting: true });
   })();
 
   try {
-    await connectionPromise;
+    await globalCache.promise;
   } finally {
-    connectionPromise = null;
+    globalCache.promise = null;
   }
 }
 
 async function disconnectDB() {
-  if (!usingMemoryFallback && mongoose.connection.readyState !== 0) {
+  if (!globalCache.usingMemoryFallback && mongoose.connection.readyState !== 0) {
     await mongoose.disconnect();
   }
 }
 
 function isUsingMemoryFallback() {
-  return usingMemoryFallback;
+  return globalCache.usingMemoryFallback;
 }
 
-module.exports = { connectDB, disconnectDB, isUsingMemoryFallback };
+function getDatabaseStatus() {
+  if (mongoose.connection.readyState === 1 && !globalCache.usingMemoryFallback) {
+    return {
+      mode: HAS_CLOUD_MONGO_URI ? "mongodb-cloud" : "mongodb-local",
+      connected: true,
+      dbName: mongoose.connection.name || "safedrive",
+    };
+  }
+  return {
+    mode: "in-memory-fallback",
+    connected: true,
+    hasConfiguredUri: HAS_CLOUD_MONGO_URI,
+  };
+}
+
+module.exports = { connectDB, disconnectDB, isUsingMemoryFallback, getDatabaseStatus };
