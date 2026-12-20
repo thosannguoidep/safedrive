@@ -23,4 +23,4 @@ const maintenanceExpenseSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model("MaintenanceExpense", maintenanceExpenseSchema);
+module.exports = mongoose.model("MaintenanceExpense", maintenanceExpenseSchema, "chi_bao_duong_vat_tu");

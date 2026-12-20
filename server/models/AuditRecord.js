@@ -17,4 +17,4 @@ const auditRecordSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model("AuditRecord", auditRecordSchema);
+module.exports = mongoose.model("AuditRecord", auditRecordSchema, "doi_soat_ke_toan");

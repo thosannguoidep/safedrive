@@ -12,4 +12,4 @@ const tuitionPaymentSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model("TuitionPayment", tuitionPaymentSchema);
+module.exports = mongoose.model("TuitionPayment", tuitionPaymentSchema, "phieu_thu_hoc_phi");

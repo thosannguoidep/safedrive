@@ -11,4 +11,4 @@ const contactSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model("Contact", contactSchema);
+module.exports = mongoose.model("Contact", contactSchema, "yeu_cau_tu_van");

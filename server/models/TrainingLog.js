@@ -10,4 +10,4 @@ const trainingLogSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model("TrainingLog", trainingLogSchema);
+module.exports = mongoose.model("TrainingLog", trainingLogSchema, "nhat_ky_gio_lai");

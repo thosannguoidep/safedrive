@@ -19,4 +19,4 @@ const teachingScheduleSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model("TeachingSchedule", teachingScheduleSchema);
+module.exports = mongoose.model("TeachingSchedule", teachingScheduleSchema, "lich_day_thuc_hanh");

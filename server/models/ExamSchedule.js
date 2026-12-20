@@ -10,4 +10,4 @@ const examScheduleSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model("ExamSchedule", examScheduleSchema);
+module.exports = mongoose.model("ExamSchedule", examScheduleSchema, "lich_thi_sat_hach");

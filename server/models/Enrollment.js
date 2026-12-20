@@ -30,4 +30,4 @@ enrollmentSchema.virtual("debt").get(function () {
 });
 enrollmentSchema.set("toJSON", { virtuals: true });
 
-module.exports = mongoose.model("Enrollment", enrollmentSchema);
+module.exports = mongoose.model("Enrollment", enrollmentSchema, "ho_so_dang_ky");

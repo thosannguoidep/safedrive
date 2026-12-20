@@ -20,4 +20,4 @@ const teacherPayrollSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model("TeacherPayroll", teacherPayrollSchema);
+module.exports = mongoose.model("TeacherPayroll", teacherPayrollSchema, "bang_luong_giao_vien");

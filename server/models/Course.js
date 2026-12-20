@@ -26,4 +26,4 @@ courseSchema.virtual("available_slots").get(function () {
 });
 courseSchema.set("toJSON", { virtuals: true });
 
-module.exports = mongoose.model("Course", courseSchema);
+module.exports = mongoose.model("Course", courseSchema, "khoa_dao_tao");
