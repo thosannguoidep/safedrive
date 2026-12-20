@@ -68,7 +68,7 @@ const listPayments = async (req, res) => {
   if (!enrollment) return res.status(404).json({ message: "Không tìm thấy đơn đăng ký" });
 
   const isOwnerStudent = req.user.role === ROLES.STUDENT && String(enrollment.student_id) === String(req.user.id);
-  const canViewAll = req.user.role === ROLES.ADMIN || req.user.role === ROLES.AUDITOR;
+  const canViewAll = req.user.role === ROLES.ADMIN || req.user.role === ROLES.ACCOUNTANT;
   if (!isOwnerStudent && !canViewAll) {
     return res.status(403).json({ message: "Không đủ quyền xem biên lai học phí của đơn này" });
   }

@@ -15,6 +15,8 @@ const MODEL_REFS = {
   ExamSchedule: { course_id: "Course" },
   Review: { student_id: "Student", course_id: "Course" },
   AuditRecord: { enrollment_id: "Enrollment", auditor_id: "User" },
+  MaintenanceExpense: { vehicle_id: "Vehicle", created_by: "User" },
+  TeacherPayroll: { instructor_id: "User", paid_by: "User" },
 };
 
 const MODEL_DEFAULTS = {
@@ -60,6 +62,30 @@ const MODEL_DEFAULTS = {
   AuditRecord: () => ({
     note: "",
     snapshot: { total_fee: 0, paid_amount: 0, payments_sum: 0 },
+  }),
+  MaintenanceExpense: () => ({
+    vehicle_id: null,
+    category: "maintenance",
+    quantity: 1,
+    unit: "gói",
+    vendor: "",
+    invoice_no: "",
+    payment_method: "bank_transfer",
+    expense_date: new Date(),
+    created_by: null,
+    note: "",
+  }),
+  TeacherPayroll: () => ({
+    teaching_hours: 0,
+    hourly_rate: 150000,
+    base_salary: 7000000,
+    allowance: 0,
+    deduction: 0,
+    status: "pending",
+    payment_method: "bank_transfer",
+    paid_date: null,
+    paid_by: null,
+    note: "",
   }),
   Contact: () => ({ message: "", status: "new", note: "" }),
 };
@@ -343,7 +369,7 @@ function applyUpdate(raw, update = {}) {
 }
 
 function normalizeDates(raw) {
-  for (const f of ["date", "start_date", "enrolled_date", "paid_date", "exam_date", "reconciled_at"]) {
+  for (const f of ["date", "start_date", "enrolled_date", "paid_date", "exam_date", "reconciled_at", "expense_date"]) {
     if (raw[f] && typeof raw[f] === "string") {
       const parsed = new Date(raw[f]);
       if (!Number.isNaN(parsed.getTime())) raw[f] = parsed;

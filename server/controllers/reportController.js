@@ -4,23 +4,37 @@ const Vehicle = require("../models/Vehicle");
 const TeachingSchedule = require("../models/TeachingSchedule");
 const Course = require("../models/Course");
 const Student = require("../models/Student");
+const MaintenanceExpense = require("../models/MaintenanceExpense");
+const TeacherPayroll = require("../models/TeacherPayroll");
 const { seedSampleData } = require("../utils/seedData");
 const { wrapController } = require("../utils/helpers");
 
 // GET /api/reports/summary
 const summary = async (req, res) => {
-  const [totalStudents, totalCourses, totalRevenueAgg, vehicles, enrollments, schedules] = await Promise.all([
+  const [totalStudents, totalCourses, totalRevenueAgg, vehicles, enrollments, schedules, expenses, payrolls] = await Promise.all([
     Student.countDocuments(),
     Course.countDocuments(),
     TuitionPayment.aggregate([{ $group: { _id: null, total: { $sum: "$amount" } } }]),
     Vehicle.find(),
     Enrollment.find(),
     TeachingSchedule.find(),
+    MaintenanceExpense.find(),
+    TeacherPayroll.find(),
   ]);
 
   const activeEnrollments = enrollments.filter((e) => e.status !== "cancelled");
   const totalRevenue = totalRevenueAgg.length ? totalRevenueAgg[0].total : 0;
   const totalDebt = activeEnrollments.reduce((s, e) => s + Math.max(0, e.total_fee - e.paid_amount), 0);
+
+  const totalMaintenanceCost = expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+  const totalPayrollPaid = payrolls
+    .filter((p) => p.status === "paid")
+    .reduce((s, p) => s + (Number(p.total_salary) || 0), 0);
+  const totalPayrollPending = payrolls
+    .filter((p) => p.status === "pending")
+    .reduce((s, p) => s + (Number(p.total_salary) || 0), 0);
+  const totalExpenses = totalMaintenanceCost + totalPayrollPaid;
+  const netProfit = totalRevenue - totalExpenses;
 
   const passed = activeEnrollments.filter((e) => e.result === "passed").length;
   const failed = activeEnrollments.filter((e) => e.result === "failed").length;
@@ -54,6 +68,11 @@ const summary = async (req, res) => {
     totalCourses,
     totalRevenue,
     totalDebt,
+    totalMaintenanceCost,
+    totalPayrollPaid,
+    totalPayrollPending,
+    totalExpenses,
+    netProfit,
     totalEnrollments: activeEnrollments.length,
     examResult: { passed, failed, in_progress: inProgress },
     vehicleStatus,

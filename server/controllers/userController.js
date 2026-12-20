@@ -1,25 +1,33 @@
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
+const { normalizeStaffRole } = require("../constants");
 const { wrapController } = require("../utils/helpers");
 
-// GET /api/users  (Staff - danh sách tài khoản Giáo viên/Admin/Kiểm toán)
+// GET /api/users  (Staff - danh sách tài khoản Giáo viên / Admin / Kế toán)
 const list = async (req, res) => {
   const users = await User.find().select("-password").sort({ createdAt: -1 });
-  res.json(users);
+  res.json(
+    users.map((u) => {
+      const obj = u.toObject();
+      obj.role = normalizeStaffRole(obj.role);
+      return obj;
+    })
+  );
 };
 
-// POST /api/users  (Admin tạo tài khoản Giáo viên/HLV hoặc Kiểm toán viên mới)
+// POST /api/users  (Admin tạo tài khoản Giáo viên/HLV hoặc Kế toán viên mới)
 const create = async (req, res) => {
   const { username, password, full_name, phone, role } = req.body;
   const cleanUser = String(username || "").trim();
   const cleanName = String(full_name || "").trim();
+  const cleanRole = normalizeStaffRole(role || "instructor");
   if (!cleanUser || !password || !cleanName) {
     return res.status(400).json({ message: "Vui lòng nhập đầy đủ thông tin tài khoản" });
   }
   if (String(password).length < 6) {
     return res.status(400).json({ message: "Mật khẩu phải có ít nhất 6 ký tự" });
   }
-  if (role && !["instructor", "admin", "auditor"].includes(role)) {
+  if (!["instructor", "admin", "accountant"].includes(cleanRole)) {
     return res.status(400).json({ message: "Vai trò không hợp lệ" });
   }
   const existed = await User.findOne({ username: cleanUser });
@@ -30,7 +38,7 @@ const create = async (req, res) => {
     password: hashed,
     full_name: cleanName,
     phone: phone ? String(phone).trim() : "",
-    role: role || "instructor",
+    role: cleanRole,
   });
   res.status(201).json({ id: user._id, username: user.username, full_name: user.full_name, role: user.role });
 };
@@ -51,14 +59,14 @@ const setStatus = async (req, res) => {
 
 // PUT /api/users/:id/role  (Admin phân quyền tài khoản)
 const setRole = async (req, res) => {
-  const { role } = req.body;
-  if (!["instructor", "admin", "auditor"].includes(role)) {
+  const cleanRole = normalizeStaffRole(req.body.role);
+  if (!["instructor", "admin", "accountant"].includes(cleanRole)) {
     return res.status(400).json({ message: "Vai trò không hợp lệ" });
   }
   if (String(req.params.id) === String(req.user.id)) {
     return res.status(400).json({ message: "Không thể tự thay đổi vai trò của chính mình" });
   }
-  const user = await User.findByIdAndUpdate(req.params.id, { role }, { new: true }).select("-password");
+  const user = await User.findByIdAndUpdate(req.params.id, { role: cleanRole }, { new: true }).select("-password");
   if (!user) return res.status(404).json({ message: "Không tìm thấy tài khoản" });
   res.json(user);
 };

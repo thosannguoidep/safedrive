@@ -13,6 +13,7 @@ router.use("/users", require("./userRoutes"));
 router.use("/exams", require("./examRoutes"));
 router.use("/reports", require("./reportRoutes"));
 router.use("/audit", require("./auditRoutes"));
+router.use("/accounting", require("./accountingRoutes"));
 router.use("/contacts", require("./contactRoutes"));
 
 module.exports = router;

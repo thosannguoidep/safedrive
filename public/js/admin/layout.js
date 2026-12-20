@@ -1,4 +1,4 @@
-// ===== Khung giao diện Cổng Quản trị & Kiểm toán (Executive SaaS UI + Inline SVG Icons) =====
+// ===== Khung giao diện Cổng Quản trị & Tài chính Kế toán (Executive SaaS UI + Inline SVG Icons) =====
 const ALL_STAFF = ["admin", "instructor"];
 
 const ICONS = {
@@ -15,6 +15,8 @@ const ICONS = {
   contacts: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
   audit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>`,
   payments: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>`,
+  expenses: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+  payroll: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>`,
   reports: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>`,
   users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
   globe: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
@@ -42,11 +44,13 @@ const ADMIN_GROUPS = [
     ],
   },
   {
-    title: "Tài chính & Kiểm toán",
+    title: "Tài chính & Kế toán",
     items: [
-      { key: "audit", href: "audit.html", label: "Đối soát công nợ", icon: ICONS.audit, roles: ["admin", "auditor"] },
-      { key: "audit-payments", href: "audit-payments.html", label: "Sổ thu học phí", icon: ICONS.payments, roles: ["admin", "auditor"] },
-      { key: "reports", href: "reports.html", label: "Báo cáo thống kê", icon: ICONS.reports, roles: ["admin", "auditor"] },
+      { key: "audit", href: "audit.html", label: "Thu học phí & Công nợ", icon: ICONS.audit, roles: ["admin", "accountant"] },
+      { key: "audit-payments", href: "audit-payments.html", label: "Sổ phiếu thu học phí", icon: ICONS.payments, roles: ["admin", "accountant"] },
+      { key: "expenses", href: "expenses.html", label: "Bảo dưỡng & Vật tư", icon: ICONS.expenses, roles: ["admin", "accountant"] },
+      { key: "payroll", href: "payroll.html", label: "Trả lương Giáo viên", icon: ICONS.payroll, roles: ["admin", "accountant"] },
+      { key: "reports", href: "reports.html", label: "Báo cáo Thu – Chi", icon: ICONS.reports, roles: ["admin", "accountant"] },
     ],
   },
   {
@@ -58,11 +62,11 @@ const ADMIN_GROUPS = [
 ];
 
 const ADMIN_MENU = ADMIN_GROUPS.flatMap((g) => g.items);
-const ROLE_NAMES = { admin: "Quản trị viên", instructor: "Giáo viên / HLV", auditor: "Kiểm toán viên" };
-const ROLE_BADGES = { admin: "ADMIN", instructor: "STAFF", auditor: "AUDIT" };
+const ROLE_NAMES = { admin: "Quản trị viên", instructor: "Giáo viên / HLV", accountant: "Kế toán viên" };
+const ROLE_BADGES = { admin: "ADMIN", instructor: "STAFF", accountant: "FINANCE" };
 
 function homePageFor(role) {
-  return role === "auditor" ? "audit.html" : "dashboard.html";
+  return role === "accountant" ? "audit.html" : "dashboard.html";
 }
 
 function staffInitials(name) {

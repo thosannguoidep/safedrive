@@ -22,8 +22,8 @@ async function loadTable() {
           <td>
             <select data-role="${u._id}" ${self ? "disabled" : ""}>
               <option value="instructor" ${u.role === "instructor" ? "selected" : ""}>Giáo viên / HLV</option>
+              <option value="accountant" ${u.role === "accountant" ? "selected" : ""}>Kế toán viên</option>
               <option value="admin" ${u.role === "admin" ? "selected" : ""}>Quản trị viên</option>
-              <option value="auditor" ${u.role === "auditor" ? "selected" : ""}>Kiểm toán viên</option>
             </select>
           </td>
           <td>${u.status === "active" ? '<span class="badge badge-success">Hoạt động</span>' : '<span class="badge badge-danger">Đã khóa</span>'}</td>

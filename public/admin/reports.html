@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Báo cáo thống kê - SafeDrive Admin</title>
+  <title>Báo cáo Tài chính Thu – Chi &amp; Đào tạo · SafeDrive</title>
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/admin.css">
 </head>
@@ -13,17 +13,30 @@
     <div class="topbar" id="topbar"></div>
     <div class="content">
       <div class="toolbar">
+        <span style="font-size:13.5px;color:var(--muted)">Tổng hợp doanh thu học phí, chi phí bảo dưỡng vật tư, lương giáo viên và kết quả đào tạo</span>
         <span class="spacer"></span>
         <button class="btn btn-success" id="export-btn">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-          Xuất báo cáo Excel
+          Xuất báo cáo học phí (Excel)
         </button>
       </div>
+
       <div class="stat-grid" id="stats"></div>
-      <div class="card"><h2>Doanh thu học phí theo tháng</h2><div class="bars" id="revenue-chart"></div></div>
+
       <div class="grid-2">
-        <div class="card"><h2>Kết quả thi sát hạch</h2><div id="exam-box"></div></div>
-        <div class="card"><h2>Buổi học thực hành</h2><div id="sched-box"></div></div>
+        <div class="card">
+          <h2>Doanh thu học phí theo tháng</h2>
+          <div class="bars" id="revenue-chart"></div>
+        </div>
+        <div class="card">
+          <h2>Bảng cân đối Thu – Chi Kế toán</h2>
+          <div id="pnl-box"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card"><h2>Kết quả thi sát hạch học viên</h2><div id="exam-box"></div></div>
+        <div class="card"><h2>Thống kê ca dạy thực hành</h2><div id="sched-box"></div></div>
       </div>
     </div>
   </div>

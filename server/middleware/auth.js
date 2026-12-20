@@ -3,7 +3,7 @@ const Student = require("../models/Student");
 const User = require("../models/User");
 const { JWT_SECRET } = require("../config/env");
 const { isUsingMemoryFallback } = require("../config/db");
-const { ROLES, USER_STATUS } = require("../constants");
+const { ROLES, USER_STATUS, normalizeStaffRole } = require("../constants");
 
 async function authRequired(req, res, next) {
   const header = req.headers.authorization || "";
@@ -21,7 +21,6 @@ async function authRequired(req, res, next) {
   try {
     if (payload.role === ROLES.STUDENT) {
       let student = await Student.findById(payload.id).select("_id");
-      // Khi chạy Serverless In-Memory Fallback qua nhiều instance, tự khôi phục hồ sơ Học viên từ JWT đã ký hợp lệ
       if (!student && isUsingMemoryFallback() && payload.full_name) {
         const createData = {
           _id: payload.id,
@@ -45,7 +44,7 @@ async function authRequired(req, res, next) {
       if (user.status === USER_STATUS.LOCKED) {
         return res.status(403).json({ message: "Tài khoản đã bị khóa" });
       }
-      req.user = { id: String(user._id), role: user.role };
+      req.user = { id: String(user._id), role: normalizeStaffRole(user.role) };
     }
     next();
   } catch (err) {
@@ -53,6 +52,15 @@ async function authRequired(req, res, next) {
   }
 }
 
+// Tất cả nhân sự nội bộ (Quản trị viên, Giáo viên, Kế toán viên)
+function internalStaff(req, res, next) {
+  if (!req.user || ![ROLES.ADMIN, ROLES.INSTRUCTOR, ROLES.ACCOUNTANT].includes(req.user.role)) {
+    return res.status(403).json({ message: "Chỉ dành cho nhân sự nội bộ" });
+  }
+  next();
+}
+
+// Giáo viên & Quản trị viên (đào tạo, lịch học, điểm danh)
 function staffOnly(req, res, next) {
   if (!req.user || (req.user.role !== ROLES.INSTRUCTOR && req.user.role !== ROLES.ADMIN)) {
     return res.status(403).json({ message: "Không đủ quyền truy cập" });
@@ -74,33 +82,31 @@ function adminOnly(req, res, next) {
   next();
 }
 
-function auditorOnly(req, res, next) {
-  if (!req.user || req.user.role !== ROLES.AUDITOR) {
-    return res.status(403).json({ message: "Chức năng này dành cho Kiểm toán viên" });
+function accountantOnly(req, res, next) {
+  if (!req.user || req.user.role !== ROLES.ACCOUNTANT) {
+    return res.status(403).json({ message: "Chức năng này dành cho Kế toán viên" });
   }
   next();
 }
 
-function auditViewers(req, res, next) {
-  if (!req.user || (req.user.role !== ROLES.AUDITOR && req.user.role !== ROLES.ADMIN)) {
-    return res.status(403).json({ message: "Chỉ Kiểm toán viên hoặc Quản trị viên mới được xem dữ liệu kiểm toán" });
-  }
-  next();
-}
-
-function reportViewers(req, res, next) {
-  if (!req.user || ![ROLES.ADMIN, ROLES.AUDITOR].includes(req.user.role)) {
-    return res.status(403).json({ message: "Chỉ Quản trị viên hoặc Kiểm toán viên mới được xem báo cáo doanh thu" });
+// Bộ phận Tài chính - Kế toán & Quản trị viên (Thu học phí, Đối soát, Bảo dưỡng vật tư, Lương giáo viên, Báo cáo)
+function financeStaff(req, res, next) {
+  if (!req.user || ![ROLES.ADMIN, ROLES.ACCOUNTANT].includes(req.user.role)) {
+    return res.status(403).json({ message: "Chỉ Kế toán viên hoặc Quản trị viên mới có quyền truy cập" });
   }
   next();
 }
 
 module.exports = {
   authRequired,
+  internalStaff,
   staffOnly,
   adminOnly,
   studentOnly,
-  auditorOnly,
-  auditViewers,
-  reportViewers,
+  accountantOnly,
+  financeStaff,
+  // Giữ bí danh tương thích ngược cho các route cũ
+  auditorOnly: financeStaff,
+  auditViewers: financeStaff,
+  reportViewers: financeStaff,
 };

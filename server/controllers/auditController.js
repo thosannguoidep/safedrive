@@ -31,12 +31,12 @@ const createRecord = async (req, res) => {
     conclusion: req.body.conclusion,
     note: req.body.note,
   });
-  res.status(201).json({ message: "Đã ghi nhận kết luận kiểm toán", record });
+  res.status(201).json({ message: "Đã ghi nhận kết quả đối soát kế toán", record });
 };
 
 const exportData = async (req, res) => {
   const ledgerRows = await auditService.buildLedger();
-  const statusLabel = { ok: "Hợp lệ", flagged: "Bất thường" };
+  const statusLabel = { ok: "Đã khớp chứng từ", flagged: "Cần kiểm tra" };
   const rows = ledgerRows.map((x) => ({
     "Học viên": x.student ? x.student.full_name : "",
     "SĐT": x.student ? x.student.phone : "",
@@ -49,9 +49,9 @@ const exportData = async (req, res) => {
     "Tổng phiếu thu": x.payments_sum,
     "Số phiếu thu": x.payment_count,
     "Còn nợ": x.debt,
-    "Bất thường": x.issues.map((i) => auditService.ISSUE_LABEL[i]).join("; "),
-    "Kết luận kiểm toán": x.last_audit ? statusLabel[x.last_audit.conclusion] : "Chưa kiểm toán",
-    "Ghi chú": x.last_audit ? x.last_audit.note : "",
+    "Chênh lệch chứng từ": x.issues.map((i) => auditService.ISSUE_LABEL[i]).join("; "),
+    "Trạng thái đối soát": x.last_audit ? statusLabel[x.last_audit.conclusion] : "Chưa đối soát",
+    "Ghi chú kế toán": x.last_audit ? x.last_audit.note : "",
   }));
   res.json(rows);
 };

@@ -180,7 +180,7 @@ async function queryTuitionPayments({ from, to, method }) {
 
 async function recordAuditConclusion({ enrollmentId, auditorId, conclusion, note }) {
   if (!Object.values(AUDIT_CONCLUSIONS).includes(conclusion)) {
-    throw createHttpError(400, "Kết luận kiểm toán không hợp lệ");
+    throw createHttpError(400, "Trạng thái đối soát kế toán không hợp lệ");
   }
   if (conclusion === AUDIT_CONCLUSIONS.FLAGGED && !(note && String(note).trim())) {
     throw createHttpError(400, "Vui lòng nhập ghi chú khi đánh dấu bất thường");

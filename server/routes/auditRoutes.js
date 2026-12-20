@@ -1,16 +1,14 @@
 const express = require("express");
 const router = express.Router();
 const ctrl = require("../controllers/auditController");
-const { authRequired, auditorOnly, auditViewers } = require("../middleware/auth");
+const { authRequired, financeStaff } = require("../middleware/auth");
 
-// Xem dữ liệu kiểm toán: Kiểm toán viên + Quản trị viên (chỉ đọc)
-router.get("/summary", authRequired, auditViewers, ctrl.summary);
-router.get("/ledger", authRequired, auditViewers, ctrl.ledger);
-router.get("/payments", authRequired, auditViewers, ctrl.payments);
-router.get("/records", authRequired, auditViewers, ctrl.listRecords);
-router.get("/export", authRequired, auditViewers, ctrl.exportData);
-
-// Ghi nhận kết luận kiểm toán: chỉ Kiểm toán viên (đảm bảo tính độc lập)
-router.post("/records", authRequired, auditorOnly, ctrl.createRecord);
+// Phân hệ Kế toán đối soát học phí & công nợ (Kế toán viên & Quản trị viên)
+router.get("/summary", authRequired, financeStaff, ctrl.summary);
+router.get("/ledger", authRequired, financeStaff, ctrl.ledger);
+router.get("/payments", authRequired, financeStaff, ctrl.payments);
+router.get("/records", authRequired, financeStaff, ctrl.listRecords);
+router.get("/export", authRequired, financeStaff, ctrl.exportData);
+router.post("/records", authRequired, financeStaff, ctrl.createRecord);
 
 module.exports = router;

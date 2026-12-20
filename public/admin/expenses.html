@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kế toán — Bảo dưỡng &amp; Vật tư xe tập · SafeDrive</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <div class="topbar" id="topbar"></div>
+    <div class="content">
+      <div class="stat-grid" id="stats"></div>
+
+      <div class="toolbar">
+        <input type="text" id="f-keyword" placeholder="Tìm tên vật tư, biển số xe, gara, số HĐ...">
+        <select id="f-category">
+          <option value="">Tất cả hạng mục chi</option>
+          <option value="fuel">Nhiên liệu xăng / dầu</option>
+          <option value="maintenance">Bảo dưỡng định kỳ</option>
+          <option value="parts">Vật tư &amp; phụ tùng thay thế</option>
+          <option value="inspection">Đăng kiểm &amp; bảo hiểm xe</option>
+          <option value="supplies">Vật tư sân tập &amp; học cụ</option>
+        </select>
+        <select id="f-vehicle">
+          <option value="">Tất cả xe tập lái</option>
+        </select>
+        <span class="spacer"></span>
+        <button class="btn btn-success" id="export-btn">Xuất sổ chi (Excel)</button>
+        <button class="btn btn-orange" id="add-btn">+ Lập phiếu chi vật tư / bảo dưỡng</button>
+      </div>
+
+      <div class="card">
+        <h2>Sổ chi bảo dưỡng xe tập lái, nhiên liệu &amp; vật tư đào tạo</h2>
+        <div class="table-wrap"><table class="data" id="expense-table"></table></div>
+      </div>
+
+      <!-- Modal Lập / Sửa Phiếu chi Bảo dưỡng & Vật tư -->
+      <div class="modal" id="expense-modal">
+        <div class="modal-box" style="max-width:560px">
+          <h3 id="em-title">Lập phiếu chi bảo dưỡng &amp; vật tư</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Hạng mục chi phí *</label>
+              <select id="em-category">
+                <option value="maintenance">Bảo dưỡng định kỳ</option>
+                <option value="parts">Vật tư &amp; phụ tùng thay thế</option>
+                <option value="fuel">Nhiên liệu xăng / dầu</option>
+                <option value="inspection">Đăng kiểm &amp; bảo hiểm xe</option>
+                <option value="supplies">Vật tư sân tập &amp; học cụ</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Gắn với xe tập lái</label>
+              <select id="em-vehicle">
+                <option value="">-- Vật tư dùng chung sân tập --</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Nội dung phiếu chi / Tên hạng mục vật tư *</label>
+            <input type="text" id="em-name" placeholder="VD: Thay bộ lá côn & bảo dưỡng phanh xe tập B2">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Số lượng *</label>
+              <input type="number" id="em-qty" value="1" min="0.1" step="0.5">
+            </div>
+            <div class="form-group">
+              <label>Đơn vị tính</label>
+              <input type="text" id="em-unit" value="gói" placeholder="gói, bộ, lít, chiếc...">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tổng thành tiền (đ) *</label>
+              <input type="number" id="em-amount" min="1000" step="50000" placeholder="VD: 2450000">
+            </div>
+            <div class="form-group">
+              <label>Ngày lập phiếu chi</label>
+              <input type="date" id="em-date">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nhà cung cấp / Gara sửa chữa</label>
+              <input type="text" id="em-vendor" placeholder="VD: Gara Dịch vụ Ô tô Hải Phòng">
+            </div>
+            <div class="form-group">
+              <label>Số hóa đơn / Chứng từ</label>
+              <input type="text" id="em-invoice" placeholder="VD: HD-BD-0125">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Hình thức chi trả</label>
+              <select id="em-method">
+                <option value="bank_transfer">Chuyển khoản ngân hàng</option>
+                <option value="cash">Tiền mặt tại quỹ</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Cập nhật trạng thái xe tập</label>
+              <select id="em-vehicle-action">
+                <option value="">Giữ nguyên trạng thái hiện tại</option>
+                <option value="set_maintenance">Đưa xe sang "Đang bảo dưỡng"</option>
+                <option value="set_available">Hoàn tất → Mở xe "Sẵn sàng"</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Ghi chú nghiệm thu</label>
+            <input type="text" id="em-note" placeholder="Ghi chú bàn giao hoặc tình trạng kỹ thuật...">
+          </div>
+
+          <div class="error-text" id="em-error"></div>
+          <div class="modal-actions">
+            <button class="btn btn-light" id="em-cancel">Hủy</button>
+            <button class="btn btn-orange" id="em-save">Lưu phiếu chi</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/core/session.js"></script>
+  <script src="../js/core/http.js"></script>
+  <script src="../js/core/format.js"></script>
+  <script src="../js/core/ui.js"></script>
+  <script src="../js/admin/layout.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="../js/admin/pages/expenses.js"></script>
+</body>
+</html>

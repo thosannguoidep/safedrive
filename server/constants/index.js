@@ -2,7 +2,9 @@ const ROLES = Object.freeze({
   STUDENT: "student",
   INSTRUCTOR: "instructor",
   ADMIN: "admin",
-  AUDITOR: "auditor",
+  ACCOUNTANT: "accountant",
+  // Giữ bí danh tương thích ngược nếu token cũ còn lưu "auditor"
+  AUDITOR: "accountant",
 });
 
 const USER_STATUS = Object.freeze({
@@ -61,6 +63,23 @@ const CONTACT_STATUS = Object.freeze({
   CONTACTED: "contacted",
 });
 
+const EXPENSE_CATEGORIES = Object.freeze({
+  FUEL: "fuel",
+  MAINTENANCE: "maintenance",
+  PARTS: "parts",
+  INSPECTION: "inspection",
+  SUPPLIES: "supplies",
+});
+
+const PAYROLL_STATUS = Object.freeze({
+  PENDING: "pending",
+  PAID: "paid",
+});
+
+function normalizeStaffRole(role) {
+  return role === "auditor" ? "accountant" : role;
+}
+
 module.exports = {
   ROLES,
   USER_STATUS,
@@ -73,4 +92,7 @@ module.exports = {
   EXAM_TYPES,
   AUDIT_CONCLUSIONS,
   CONTACT_STATUS,
+  EXPENSE_CATEGORIES,
+  PAYROLL_STATUS,
+  normalizeStaffRole,
 };

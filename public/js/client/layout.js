@@ -20,7 +20,7 @@ function renderHeader() {
   if (!el) return;
   const user = Session.getUser();
   const isStudent = Cart.isStudentLoggedIn();
-  const isStaff = user && ["admin", "instructor", "auditor"].includes(user.role);
+  const isStaff = user && ["admin", "instructor", "accountant"].includes(user.role);
   const page = location.pathname.split("/").pop() || "index.html";
   const active = (p) => (page === p ? "active" : "");
 
@@ -53,7 +53,7 @@ function renderHeader() {
         </div>
       </div>`;
   } else if (isStaff) {
-    const staffHome = user.role === "auditor" ? "admin/audit.html" : "admin/dashboard.html";
+    const staffHome = user.role === "accountant" ? "admin/audit.html" : "admin/dashboard.html";
     authHtml = `
       <span class="nav-divider"></span>
       <a href="${staffHome}" class="btn btn-outline">Cổng nội bộ →</a>
@@ -224,8 +224,8 @@ function triggerStaffSecurityPortal() {
   }
 
   const user = Session.getUser();
-  if (user && ["admin", "instructor", "auditor"].includes(user.role)) {
-    location.href = user.role === "auditor" ? "admin/audit.html" : "admin/dashboard.html";
+  if (user && ["admin", "instructor", "accountant"].includes(user.role)) {
+    location.href = user.role === "accountant" ? "admin/audit.html" : "admin/dashboard.html";
     return;
   }
 
@@ -258,7 +258,7 @@ function triggerStaffSecurityPortal() {
 
         <form id="staff-vault-form" class="staff-vault-body" novalidate>
           <p class="staff-vault-desc">
-            Khu vực giới hạn cho <strong>Quản trị viên</strong>, <strong>Giảng viên</strong> và <strong>Kiểm toán viên</strong>. Nhập tài khoản nội bộ để vào thẳng bảng điều khiển.
+            Khu vực giới hạn cho <strong>Quản trị viên</strong>, <strong>Giảng viên</strong> và <strong>Kế toán viên</strong>. Nhập tài khoản nội bộ để vào thẳng bảng điều khiển.
           </p>
 
           <div class="form-group">
@@ -318,7 +318,7 @@ function triggerStaffSecurityPortal() {
       try {
         const data = await api("/auth/staff-login", { method: "POST", body: { username, password } });
         Session.save(data.token, data.user);
-        location.href = data.user.role === "auditor" ? "admin/audit.html" : "admin/dashboard.html";
+        location.href = data.user.role === "accountant" ? "admin/audit.html" : "admin/dashboard.html";
       } catch (err) {
         errEl.textContent = err.message || "Xác thực thất bại";
         btn.disabled = false;

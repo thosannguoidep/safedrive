@@ -1,6 +1,6 @@
 const existing = Session.getUser();
-if (existing && ["admin", "instructor", "auditor"].includes(existing.role)) {
-  location.href = existing.role === "auditor" ? "audit.html" : "dashboard.html";
+if (existing && ["admin", "instructor", "accountant"].includes(existing.role)) {
+  location.href = existing.role === "accountant" ? "audit.html" : "dashboard.html";
 }
 
 const lockedBox = document.getElementById("staff-gate-locked");
@@ -85,7 +85,7 @@ async function submitLogin() {
   try {
     const data = await api("/auth/staff-login", { method: "POST", body: { username, password } });
     Session.save(data.token, data.user);
-    location.href = data.user.role === "auditor" ? "audit.html" : "dashboard.html";
+    location.href = data.user.role === "accountant" ? "audit.html" : "dashboard.html";
   } catch (e) {
     err.textContent = e.message;
     btn.disabled = false;

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kế toán — Tính &amp; Trả lương Giáo viên · SafeDrive</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <div class="topbar" id="topbar"></div>
+    <div class="content">
+      <div class="notice">
+        Phân hệ <strong>Kế toán Tiền lương Giáo viên</strong>: Hệ thống tự động tổng hợp <strong>Số giờ dạy đã điểm danh hoàn thành</strong> của từng giáo viên để tính thù lao giờ dạy cộng lương cơ bản và phụ cấp.
+      </div>
+
+      <div class="stat-grid" id="stats"></div>
+
+      <div class="toolbar">
+        <label>Kỳ lương tháng <input type="month" id="f-month" style="padding:7px 11px;border:1px solid var(--border-strong);border-radius:7px;font-family:inherit"></label>
+        <button class="btn btn-primary" id="sync-btn">↻ Đồng bộ giờ dạy từ Điểm danh</button>
+        <span class="spacer"></span>
+        <button class="btn btn-success" id="export-btn">Xuất bảng lương (Excel)</button>
+        <button class="btn btn-orange" id="add-btn">+ Lập / Điều chỉnh lương GV</button>
+      </div>
+
+      <div class="card">
+        <h2>Bảng thanh toán lương &amp; thù lao giờ dạy Giáo viên</h2>
+        <div class="table-wrap"><table class="data" id="payroll-table"></table></div>
+      </div>
+
+      <!-- Modal Lập / Điều chỉnh Bảng lương Giáo viên -->
+      <div class="modal" id="payroll-modal">
+        <div class="modal-box" style="max-width:520px">
+          <h3 id="pm-title">Lập / Điều chỉnh bảng lương Giáo viên</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Giáo viên / Huấn luyện viên *</label>
+              <select id="pm-instructor"></select>
+            </div>
+            <div class="form-group">
+              <label>Kỳ lương tháng *</label>
+              <input type="month" id="pm-month">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Lương cơ bản cố định (đ)</label>
+              <input type="number" id="pm-base" value="7000000" min="0" step="500000">
+            </div>
+            <div class="form-group">
+              <label>Số giờ dạy thực hành trong tháng</label>
+              <input type="number" id="pm-hours" value="0" min="0" step="1">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Đơn giá thù lao / 1 giờ dạy (đ)</label>
+              <input type="number" id="pm-rate" value="150000" min="0" step="10000">
+            </div>
+            <div class="form-group">
+              <label>Phụ cấp / Thưởng chuyên cần (đ)</label>
+              <input type="number" id="pm-allowance" value="500000" min="0" step="100000">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Khấu trừ / Tạm ứng đã nhận (đ)</label>
+              <input type="number" id="pm-deduction" value="0" min="0" step="100000">
+            </div>
+            <div class="form-group">
+              <label>Tổng thực lĩnh tự động tính</label>
+              <div id="pm-preview-total" style="padding:10px 12px;border-radius:8px;background:var(--accent-soft);border:1px solid #fed7aa;font-size:16px;font-weight:800;color:var(--accent-dark)">0 đ</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Ghi chú bảng lương</label>
+            <input type="text" id="pm-note" placeholder="VD: Bao gồm phụ cấp hướng dẫn chạy đêm DAT...">
+          </div>
+
+          <div class="error-text" id="pm-error"></div>
+          <div class="modal-actions">
+            <button class="btn btn-light" id="pm-cancel">Hủy</button>
+            <button class="btn btn-primary" id="pm-save">Lưu bảng tính lương</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Xác nhận Xuất chi trả lương -->
+      <div class="modal" id="pay-salary-modal">
+        <div class="modal-box" style="max-width:440px">
+          <h3>Xác nhận chi trả lương Giáo viên</h3>
+          <p id="ps-info" style="margin-bottom:14px;font-size:14px;color:var(--text-secondary);line-height:1.6"></p>
+          <div class="form-group">
+            <label>Hình thức chi lương</label>
+            <select id="ps-method">
+              <option value="bank_transfer">Chuyển khoản qua tài khoản lương</option>
+              <option value="cash">Chi tiền mặt trực tiếp</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ghi chú chứng từ chi lương</label>
+            <input type="text" id="ps-note" placeholder="VD: UNC chuyển khoản lương tháng...">
+          </div>
+          <div class="error-text" id="ps-error"></div>
+          <div class="modal-actions">
+            <button class="btn btn-light" id="ps-cancel">Hủy</button>
+            <button class="btn btn-success" id="ps-confirm">Xác nhận đã chi lương</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/core/session.js"></script>
+  <script src="../js/core/http.js"></script>
+  <script src="../js/core/format.js"></script>
+  <script src="../js/core/ui.js"></script>
+  <script src="../js/admin/layout.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="../js/admin/pages/payroll.js"></script>
+</body>
+</html>

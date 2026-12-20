@@ -13,10 +13,13 @@ const ExamSchedule = require("../models/ExamSchedule");
 const Review = require("../models/Review");
 const AuditRecord = require("../models/AuditRecord");
 const Contact = require("../models/Contact");
+const MaintenanceExpense = require("../models/MaintenanceExpense");
+const TeacherPayroll = require("../models/TeacherPayroll");
 
 const ALL_MODELS = [
   Category, Course, Student, User, Vehicle, Enrollment,
   TuitionPayment, TeachingSchedule, TrainingLog, ExamSchedule, Review, AuditRecord, Contact,
+  MaintenanceExpense, TeacherPayroll,
 ];
 
 function daysFromNow(n) {
@@ -38,11 +41,11 @@ async function seedSampleData({ clearExisting = false } = {}) {
 
   const pw = await bcrypt.hash("123456", 10);
 
-  const [admin, gv1, gv2, auditor] = await User.create([
+  const [admin, gv1, gv2, accountant] = await User.create([
     { _id: OID("0001"), username: "admin", password: pw, full_name: "Nguyễn Văn Quản", role: "admin", phone: "0900000001" },
     { _id: OID("0002"), username: "gv.hung", password: pw, full_name: "Trần Quốc Hùng", role: "instructor", phone: "0900000002" },
     { _id: OID("0003"), username: "gv.lan", password: pw, full_name: "Lê Thị Lan", role: "instructor", phone: "0900000003" },
-    { _id: OID("0004"), username: "kt.mai", password: pw, full_name: "Đỗ Thị Mai", role: "auditor", phone: "0900000004" },
+    { _id: OID("0004"), username: "kt.mai", password: pw, full_name: "Đỗ Thị Mai", role: "accountant", phone: "0900000004" },
   ]);
 
   const cats = await Category.create([
@@ -114,9 +117,105 @@ async function seedSampleData({ clearExisting = false } = {}) {
 
   await AuditRecord.create([
     {
-      enrollment_id: enrollments[0]._id, auditor_id: auditor._id, conclusion: "ok",
-      note: "Đã đối chiếu phiếu thu và chứng từ chuyển khoản.",
+      enrollment_id: enrollments[0]._id, auditor_id: accountant._id, conclusion: "ok",
+      note: "Kế toán đã đối chiếu khớp biên lai thu và sao kê chuyển khoản.",
       snapshot: { total_fee: 11500000, paid_amount: 11500000, payments_sum: 11500000 },
+    },
+  ]);
+
+  // Dữ liệu mẫu Phân hệ Kế toán: Bảo dưỡng & Vật tư xe tập lái
+  await MaintenanceExpense.create([
+    {
+      vehicle_id: vehicles[2]._id,
+      category: "maintenance",
+      title: "Bảo dưỡng định kỳ 40.000km, thay dầu cầu & kiểm tra phanh hơi xe tải",
+      quantity: 1,
+      unit: "gói",
+      amount: 3200000,
+      vendor: "Gara Dịch vụ Ô tô Hải Phòng",
+      invoice_no: "HD-BD-0124",
+      payment_method: "bank_transfer",
+      expense_date: daysFromNow(-4),
+      created_by: accountant._id,
+      note: "Xe 29C-111.22 đang bảo dưỡng tại xưởng",
+    },
+    {
+      vehicle_id: vehicles[0]._id,
+      category: "parts",
+      title: "Thay bộ lá côn, bàn ép & căn chỉnh phanh phụ xe tập B2",
+      quantity: 1,
+      unit: "bộ",
+      amount: 2450000,
+      vendor: "Phụ tùng Ô tô Minh Phát",
+      invoice_no: "HD-VT-0089",
+      payment_method: "bank_transfer",
+      expense_date: daysFromNow(-12),
+      created_by: accountant._id,
+      note: "Đã nghiệm thu bàn giao lại cho GV tập lái",
+    },
+    {
+      vehicle_id: vehicles[1]._id,
+      category: "fuel",
+      title: "Phiếu tiếp nhiên liệu xăng RON95 chạy thực hành DAT đợt 1",
+      quantity: 120,
+      unit: "lít",
+      amount: 2880000,
+      vendor: "Cửa hàng Xăng dầu Petrolimex Khu vực III",
+      invoice_no: "PLX-88412",
+      payment_method: "cash",
+      expense_date: daysFromNow(-6),
+      created_by: accountant._id,
+      note: "Cấp theo định mức km DAT cho xe số tự động",
+    },
+    {
+      vehicle_id: null,
+      category: "supplies",
+      title: "Mua bổ sung cọc tiêu cao su & sơn kẻ vạch sân tập 11 bài sa hình",
+      quantity: 20,
+      unit: "chiếc",
+      amount: 1400000,
+      vendor: "Thiết bị Giao thông An Phát",
+      invoice_no: "HD-GT-0310",
+      payment_method: "cash",
+      expense_date: daysFromNow(-15),
+      created_by: accountant._id,
+      note: "Trang bị cho khu vực tập ghép ngang",
+    },
+  ]);
+
+  // Dữ liệu mẫu Phân hệ Kế toán: Bảng tính & Chi trả lương Giáo viên tháng hiện tại
+  const now = new Date();
+  const curMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  await TeacherPayroll.create([
+    {
+      instructor_id: gv1._id,
+      month: curMonth,
+      base_salary: 7500000,
+      teaching_hours: 46,
+      hourly_rate: 160000,
+      allowance: 800000,
+      deduction: 0,
+      total_salary: 7500000 + 46 * 160000 + 800000,
+      status: "paid",
+      payment_method: "bank_transfer",
+      paid_date: daysFromNow(-1),
+      paid_by: accountant._id,
+      note: "Đã chuyển khoản lương & phụ cấp hướng dẫn DAT",
+    },
+    {
+      instructor_id: gv2._id,
+      month: curMonth,
+      base_salary: 7000000,
+      teaching_hours: 38,
+      hourly_rate: 150000,
+      allowance: 600000,
+      deduction: 0,
+      total_salary: 7000000 + 38 * 150000 + 600000,
+      status: "pending",
+      payment_method: "bank_transfer",
+      paid_date: null,
+      paid_by: null,
+      note: "Đã chốt giờ dạy thực hành, chờ xuất chi đợt cuối tháng",
     },
   ]);
 

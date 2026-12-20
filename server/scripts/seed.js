@@ -8,7 +8,7 @@ async function runSeed() {
   console.log("Seed thành công!");
   console.log("Tài khoản Quản trị viên:  admin / 123456");
   console.log("Tài khoản Giáo viên:      gv.hung / 123456  (hoặc gv.lan)");
-  console.log("Tài khoản Kiểm toán viên: kt.mai / 123456");
+  console.log("Tài khoản Kế toán viên:   kt.mai / 123456");
   console.log("Tài khoản Học viên:       0911111111 / 123456");
   await mongoose.disconnect();
 }

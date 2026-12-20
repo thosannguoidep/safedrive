@@ -4,7 +4,7 @@ const jwt = require("jsonwebtoken");
 const Student = require("../models/Student");
 const User = require("../models/User");
 const { JWT_SECRET, JWT_EXPIRES_IN, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = require("../config/env");
-const { ROLES, USER_STATUS } = require("../constants");
+const { ROLES, USER_STATUS, normalizeStaffRole } = require("../constants");
 const { wrapController } = require("../utils/helpers");
 
 const SOCIAL_PROVIDERS = ["apple", "facebook"];
@@ -588,11 +588,12 @@ const loginStaff = async (req, res) => {
   }
 
   staffLoginAttempts.delete(attemptKey);
-  const token = sign({ id: user._id, role: user.role });
+  const staffRole = normalizeStaffRole(user.role);
+  const token = sign({ id: user._id, role: staffRole });
   res.json({
     message: "Đăng nhập thành công",
     token,
-    user: { id: user._id, full_name: user.full_name, username: user.username, role: user.role },
+    user: { id: user._id, full_name: user.full_name, username: user.username, role: staffRole },
   });
 };
 
@@ -632,7 +633,8 @@ const me = async (req, res) => {
   }
   const user = await User.findById(req.user.id).select("-password");
   if (!user) return res.status(401).json({ message: "Tài khoản không tồn tại" });
-  return res.json({ ...user.toObject(), role: user.role });
+  const staffRole = normalizeStaffRole(user.role);
+  return res.json({ ...user.toObject(), role: staffRole });
 };
 
 module.exports = wrapController({

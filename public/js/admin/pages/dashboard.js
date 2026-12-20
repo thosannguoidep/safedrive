@@ -66,7 +66,7 @@ async function loadAdminDashboard() {
         <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
           <div>
             <h2 style="margin:0 0 4px;padding:0;border:none">Công cụ chuẩn bị Demo &amp; Bảo vệ đồ án</h2>
-            <p style="font-size:13.5px;color:var(--muted);margin:0">Đưa toàn bộ khóa học, hồ sơ học viên, phiếu thu và đối soát kiểm toán về trạng thái mẫu chuẩn sạch sẽ.</p>
+            <p style="font-size:13.5px;color:var(--muted);margin:0">Đưa toàn bộ khóa học, hồ sơ học viên, sổ thu học phí, chi bảo dưỡng vật tư và bảng lương giáo viên về trạng thái mẫu sạch sẽ.</p>
           </div>
           <button type="button" class="btn btn-light" id="reset-demo-btn">↻ Khôi phục dữ liệu mẫu sạch</button>
         </div>`;

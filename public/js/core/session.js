@@ -10,7 +10,12 @@ const Session = {
   getUser() {
     try {
       const raw = localStorage.getItem(this.USER_KEY) || sessionStorage.getItem(this.USER_KEY);
-      return raw ? JSON.parse(raw) : null;
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.role === "auditor") {
+        parsed.role = "accountant";
+      }
+      return parsed;
     } catch (e) {
       return null;
     }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kiểm toán - Đối soát công nợ - SafeDrive Admin</title>
+  <title>Kế toán — Thu học phí &amp; Đối soát công nợ · SafeDrive</title>
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/admin.css">
 </head>
@@ -13,69 +13,99 @@
     <div class="topbar" id="topbar"></div>
     <div class="content">
       <div class="notice" id="readonly-note">
-        Quản trị viên không tự ký kết luận kiểm toán (đảm bảo tính độc lập), nhưng có thể <strong>Đồng bộ công nợ</strong> kèm lý do giải trình trên các đơn bị lệch số liệu để Kiểm toán viên hậu kiểm lại.
+        Phân hệ <strong>Kế toán Học phí &amp; Công nợ</strong>: Kế toán viên trực tiếp lập phiếu thu học phí từng đợt, đối chiếu khớp tổng phiếu thu với hồ sơ học viên và xuất báo cáo công nợ Excel.
       </div>
 
       <div class="stat-grid" id="stats"></div>
 
       <div class="grid-2">
-        <div class="card"><h2>Đối chiếu số liệu</h2><div id="reconcile-box"></div></div>
-        <div class="card"><h2>Các loại bất thường phát hiện</h2><div id="issue-box"></div></div>
+        <div class="card"><h2>Cân đối thu học phí &amp; ưu đãi</h2><div id="reconcile-box"></div></div>
+        <div class="card"><h2>Cảnh báo lệch chứng từ cần xử lý</h2><div id="issue-box"></div></div>
       </div>
 
       <div class="toolbar">
         <input type="text" id="search" placeholder="Tìm học viên theo tên / SĐT...">
-        <label><input type="checkbox" id="issue-only"> Chỉ hiển thị đơn bất thường</label>
-        <label><input type="checkbox" id="not-audited"> Chỉ hiển thị đơn chưa kiểm toán</label>
+        <label><input type="checkbox" id="issue-only"> Chỉ đơn lệch chứng từ</label>
+        <label><input type="checkbox" id="not-audited"> Chỉ đơn chưa chốt đối soát</label>
         <span class="spacer"></span>
         <button class="btn btn-success" id="export-btn">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-          Xuất báo cáo đối soát (Excel)
+          Xuất báo cáo công nợ (Excel)
         </button>
       </div>
 
       <div class="card">
-        <h2>Đối soát công nợ theo đơn đăng ký</h2>
+        <h2>Sổ theo dõi thu học phí &amp; công nợ từng hồ sơ</h2>
         <div class="table-wrap"><table class="data" id="ledger-table"></table></div>
       </div>
 
-      <!-- Ghi nhận kết luận kiểm toán -->
-      <div class="modal" id="audit-modal">
+      <!-- Lập phiếu thu học phí trực tiếp dành cho Kế toán / Admin -->
+      <div class="modal" id="collect-pay-modal">
         <div class="modal-box">
-          <h3>Ghi nhận kết luận kiểm toán</h3>
-          <p id="audit-info" style="margin-bottom:12px"></p>
-          <div class="form-group"><label>Kết luận *</label>
-            <select id="a-conclusion">
-              <option value="ok">Hợp lệ - số liệu khớp chứng từ</option>
-              <option value="flagged">Bất thường - cần giải trình</option>
-            </select>
+          <h3>Lập phiếu thu học phí</h3>
+          <p id="cp-info" style="margin-bottom:14px;font-size:14px;color:var(--text-secondary)"></p>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Số tiền thu đợt này (đ) *</label>
+              <input type="number" id="cp-amount" min="1000" step="100000">
+            </div>
+            <div class="form-group">
+              <label>Hình thức thanh toán</label>
+              <select id="cp-method">
+                <option value="bank_transfer">Chuyển khoản ngân hàng</option>
+                <option value="cash">Tiền mặt tại quầy</option>
+              </select>
+            </div>
           </div>
-          <div class="form-group"><label>Ghi chú (bắt buộc nếu bất thường)</label><input type="text" id="a-note" placeholder="VD: Thiếu phiếu thu 2.000.000đ ngày ..."></div>
-          <div class="error-text" id="audit-error"></div>
+          <div class="form-group">
+            <label>Ghi chú chứng từ / nội dung phiếu thu</label>
+            <input type="text" id="cp-note" placeholder="VD: Thu học phí đợt 2 theo UNC MB Bank...">
+          </div>
+          <div class="error-text" id="cp-error"></div>
           <div class="modal-actions">
-            <button class="btn btn-light" id="audit-cancel">Hủy</button>
-            <button class="btn btn-success" id="audit-save">Lưu kết luận</button>
+            <button class="btn btn-light" id="cp-cancel">Hủy</button>
+            <button class="btn btn-success" id="cp-save">Xác nhận lập phiếu thu</button>
           </div>
         </div>
       </div>
 
-      <!-- Lịch sử kiểm toán của một đơn -->
+      <!-- Xác nhận chốt đối soát chứng từ của Kế toán -->
+      <div class="modal" id="audit-modal">
+        <div class="modal-box">
+          <h3>Xác nhận đối soát hồ sơ học phí</h3>
+          <p id="audit-info" style="margin-bottom:12px"></p>
+          <div class="form-group"><label>Trạng thái đối soát *</label>
+            <select id="a-conclusion">
+              <option value="ok">Đã khớp chứng từ — Phiếu thu hợp lệ</option>
+              <option value="flagged">Chênh lệch — Cần rà soát lại phiếu thu</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Ghi chú kế toán (bắt buộc nếu có chênh lệch)</label><input type="text" id="a-note" placeholder="VD: Đã khớp sao kê ngân hàng / Chờ bổ sung phiếu thu..."></div>
+          <div class="error-text" id="audit-error"></div>
+          <div class="modal-actions">
+            <button class="btn btn-light" id="audit-cancel">Hủy</button>
+            <button class="btn btn-primary" id="audit-save">Lưu xác nhận đối soát</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lịch sử đối soát của một hồ sơ -->
       <div class="modal" id="hist-modal">
         <div class="modal-box">
-          <h3>Lịch sử kiểm toán</h3>
+          <h3>Lịch sử đối soát kế toán</h3>
           <div class="table-wrap"><table class="data" id="hist-table"></table></div>
           <div class="modal-actions"><button class="btn btn-light" id="hist-close">Đóng</button></div>
         </div>
       </div>
 
-      <!-- Đồng bộ / điều chỉnh công nợ theo phiếu thu thực tế (chỉ Admin) -->
+      <!-- Đồng bộ công nợ khớp theo tổng phiếu thu thực tế -->
       <div class="modal" id="reconcile-modal">
         <div class="modal-box">
-          <h3>Đồng bộ công nợ theo phiếu thu</h3>
+          <h3>Đồng bộ số đã đóng theo tổng phiếu thu</h3>
           <p id="rec-info" style="margin-bottom:14px;font-size:14px;color:var(--text-secondary)"></p>
           <div class="form-group">
-            <label>Lý do giải trình / biên bản điều chỉnh *</label>
-            <textarea id="rec-reason" rows="3" placeholder="VD: Điều chỉnh số đã đóng trên đơn khớp đúng tổng phiếu thu thực tế theo yêu cầu kiểm toán"></textarea>
+            <label>Lý do điều chỉnh kế toán *</label>
+            <textarea id="rec-reason" rows="3" placeholder="VD: Điều chỉnh số đã đóng trên hồ sơ khớp đúng tổng chứng từ phiếu thu thực tế"></textarea>
           </div>
           <div class="error-text" id="rec-error"></div>
           <div class="modal-actions">
