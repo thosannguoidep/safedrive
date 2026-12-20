@@ -6,7 +6,7 @@ function getInitials(name) {
 }
 
 const BRAND_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M4.2 16.5l5.6-3.2M19.8 16.5l-5.6-3.2"/></svg>`;
-const CART_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`;
+const CART_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1"/><path d="m9 14 2 2 4-4"/></svg>`;
 const MENU_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>`;
 const CHEVRON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
 const CAL_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>`;
@@ -45,9 +45,9 @@ function renderHeader() {
             <strong>${escapeHtml(user.full_name)}</strong>
             <span>${escapeHtml(subInfo)} · ${escapeHtml(providerTag)}</span>
           </div>
-          <a href="my-schedule.html">${CAL_SVG}<span>Lịch học & Biên lai học phí</span></a>
-          <a href="my-schedule.html#profile">${USER_SVG}<span>Hồ sơ & Đổi mật khẩu</span></a>
-          <a href="cart.html">${CART_SVG}<span>Giỏ đăng ký khóa học</span></a>
+          <a href="my-schedule.html">${CAL_SVG}<span>Lịch học &amp; Biên lai học phí</span></a>
+          <a href="my-schedule.html#profile">${USER_SVG}<span>Hồ sơ &amp; Đổi mật khẩu</span></a>
+          <a href="cart.html">${CART_SVG}<span>Hồ sơ đăng ký khóa học</span></a>
           <div class="dropdown-sep"></div>
           <button type="button" id="logout-btn" class="dropdown-logout">${LOGOUT_SVG}<span>Đăng xuất tài khoản</span></button>
         </div>
@@ -62,7 +62,7 @@ function renderHeader() {
     authHtml = `
       <span class="nav-divider"></span>
       <a href="login.html" class="btn btn-outline">Đăng nhập</a>
-      <a href="register.html" class="btn">Đăng ký ngay</a>`;
+      <a href="register.html" class="btn">Tạo tài khoản</a>`;
   }
 
   el.innerHTML = `
@@ -79,7 +79,7 @@ function renderHeader() {
           <a href="contact.html" class="nav-link ${active("contact.html")}">Tư vấn</a>
           <a href="cart.html" id="nav-cart-link" class="cart-link ${active("cart.html")}">
             ${CART_SVG}
-            <span>Giỏ đăng ký</span>
+            <span>Hồ sơ đăng ký</span>
             ${isStudent ? '<span class="cart-badge" id="cart-badge">0</span>' : ""}
           </a>
           ${authHtml}
@@ -149,33 +149,33 @@ function renderFooter() {
           <div class="footer-col">
             <h4>Khóa đào tạo</h4>
             <ul class="footer-links">
-              <li><a href="courses.html">Hạng B1 — Số tự động</a></li>
-              <li><a href="courses.html">Hạng B2 — Số sàn chuyên nghiệp</a></li>
-              <li><a href="courses.html">Hạng C — Xe tải vận tải</a></li>
+              <li><a href="courses.html?license=B1">Hạng B1 — Số tự động gia đình</a></li>
+              <li><a href="courses.html?license=B2">Hạng B2 — Số sàn &amp; tự động</a></li>
+              <li><a href="courses.html?license=C">Hạng C — Xe tải vận tải</a></li>
             </ul>
           </div>
           <div class="footer-col">
             <h4>Dành cho Học viên</h4>
             <ul class="footer-links">
-              <li><a href="courses.html">Danh sách khóa đào tạo</a></li>
-              <li><a href="my-schedule.html" data-require-student="my-schedule.html">Tra cứu lịch học & công nợ</a></li>
-              <li><a href="cart.html" data-require-student="cart.html">Giỏ đăng ký khóa học</a></li>
-              <li><a href="contact.html">Gửi yêu cầu tư vấn</a></li>
+              <li><a href="courses.html">Bảng học phí trọn gói</a></li>
+              <li><a href="my-schedule.html" data-require-student="my-schedule.html">Theo dõi lịch học &amp; học phí</a></li>
+              <li><a href="cart.html" data-require-student="cart.html">Hồ sơ đăng ký khóa học</a></li>
+              <li><a href="#" data-open-privacy="1">Chính sách bảo mật dữ liệu</a></li>
             </ul>
           </div>
           <div class="footer-col">
-            <h4>Thông tin liên hệ</h4>
+            <h4>Văn phòng tuyển sinh</h4>
             <ul class="footer-links">
-              <li>Hotline: <strong style="color:#fff">0900 000 000</strong></li>
+              <li>Hotline: <a href="tel:0900000000" style="color:#fff;font-weight:700">0900 000 000</a></li>
               <li>Email: contact@safedrive.vn</li>
-              <li>Sân tập: Hải Phòng, Việt Nam</li>
-              <li>Giờ làm việc: 07:30 – 17:30 (T2 – CN)</li>
+              <li>Sân sát hạch: Q. Lê Chân, Hải Phòng</li>
+              <li>Tiếp nhận hồ sơ: 07:30 – 18:00 (T2 – CN)</li>
             </ul>
           </div>
         </div>
         <div class="footer-bottom">
           <span>© 2026 SafeDrive Driving Academy. Bảo lưu mọi quyền.</span>
-          <span>Hệ thống quản lý đào tạo & đối soát học phí trực tuyến</span>
+          <span>Tuân thủ quy chuẩn đào tạo Bộ GTVT &amp; Nghị định 13/2023/NĐ-CP</span>
         </div>
       </div>
     </footer>`;
@@ -336,6 +336,68 @@ function triggerStaffSecurityPortal() {
   }, 60);
 }
 
+// ===== Chính sách Bảo vệ Dữ liệu Cá nhân (Tuân thủ Nghị định 13/2023/NĐ-CP) =====
+window.openPrivacyPolicyModal = function () {
+  let modal = document.getElementById("privacy-policy-modal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "privacy-policy-modal";
+    modal.className = "modal";
+    modal.innerHTML = `
+      <div class="modal-box" style="max-width:560px">
+        <h3>Chính sách bảo vệ dữ liệu cá nhân</h3>
+        <div style="font-size:13.5px;color:var(--text-secondary);line-height:1.7;max-height:58vh;overflow-y:auto;padding-right:4px">
+          <p style="margin-bottom:10px">
+            <strong>Trung tâm Đào tạo &amp; Sát hạch Lái xe SafeDrive</strong> cam kết bảo mật thông tin học viên theo quy định tại <strong>Nghị định 13/2023/NĐ-CP</strong> của Chính phủ về bảo vệ dữ liệu cá nhân:
+          </p>
+          <ul style="padding-left:18px;display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+            <li><strong>Mục đích thu thập:</strong> Họ tên, số điện thoại, email và số CCCD chỉ được sử dụng để lập hồ sơ đào tạo, xếp lịch học thực hành DAT, đối soát biên lai học phí và đăng ký danh sách thi sát hạch GPLX với Sở GTVT.</li>
+            <li><strong>Phạm vi lưu trữ &amp; bảo mật:</strong> Mật khẩu được băm một chiều (bcrypt), phiên đăng nhập bảo vệ bằng chữ ký số JWT và truyền tải qua giao thức mã hóa TLS.</li>
+            <li><strong>Cam kết không chia sẻ:</strong> Tuyệt đối không bán, trao đổi hoặc tiết lộ thông tin học viên cho bất kỳ bên thứ ba thương mại nào.</li>
+            <li><strong>Quyền của học viên:</strong> Bạn có quyền xem, chỉnh sửa hồ sơ cá nhân, tự hủy đơn đăng ký khi đang ở trạng thái chờ xử lý hoặc yêu cầu hỗ trợ xóa dữ liệu qua hotline <strong>0900 000 000</strong>.</li>
+          </ul>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" id="privacy-close-btn">Đã hiểu &amp; Đóng</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    document.getElementById("privacy-close-btn").addEventListener("click", () => {
+      modal.classList.remove("open");
+    });
+  }
+  modal.classList.add("open");
+};
+
+document.addEventListener("click", (e) => {
+  const trigger = e.target && e.target.closest ? e.target.closest("[data-open-privacy]") : null;
+  if (trigger) {
+    e.preventDefault();
+    window.openPrivacyPolicyModal();
+  }
+});
+
+// ===== Cụm Nút Tư vấn Zalo & Gọi Hotline Nổi (Kênh chuyển đổi thực tế số 1 tại VN) =====
+function renderFloatingSupport() {
+  if (document.getElementById("floating-support")) return;
+  const page = location.pathname.split("/").pop() || "index.html";
+  if (page === "login.html" || page === "register.html" || page === "oauth-popup.html") return;
+
+  const wrap = document.createElement("div");
+  wrap.id = "floating-support";
+  wrap.className = "floating-support";
+  wrap.innerHTML = `
+    <a href="contact.html" class="float-btn float-zalo" title="Nhắn Zalo / Gửi yêu cầu tư vấn lộ trình">
+      <span class="float-zalo-badge">Zalo</span>
+      <span class="float-label">Tư vấn chọn khóa</span>
+    </a>
+    <a href="tel:0900000000" class="float-btn float-call" title="Gọi trực tiếp Hotline Tuyển sinh 0900 000 000">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span class="float-label">0900 000 000</span>
+    </a>`;
+  document.body.appendChild(wrap);
+}
+
 document.addEventListener("keydown", (e) => {
   if (typeof isStaffSecurityShortcut === "function" && isStaffSecurityShortcut(e)) {
     e.preventDefault();
@@ -346,6 +408,7 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("DOMContentLoaded", () => {
   renderHeader();
   renderFooter();
+  renderFloatingSupport();
   try {
     const flash = sessionStorage.getItem("sd_flash_toast");
     if (flash) {

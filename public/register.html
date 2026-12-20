@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đăng ký tài khoản Học viên — SafeDrive</title>
+  <title>Tạo tài khoản Học viên — SafeDrive</title>
+  <meta name="theme-color" content="#0b1536">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/client.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -169,6 +171,11 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2 3 11h6v9h6v-9h6z"/></svg>
             <span>Phím Caps Lock đang bật</span>
           </div>
+
+          <label class="consent-check" for="reg-privacy-consent">
+            <input type="checkbox" id="reg-privacy-consent" checked>
+            <span>Tôi đồng ý với <a href="#" data-open-privacy="1">Chính sách bảo vệ dữ liệu cá nhân</a> (theo Nghị định 13/2023/NĐ-CP) khi tạo hồ sơ tại SafeDrive.</span>
+          </label>
 
           <div class="error-text" id="error"></div>
           <button type="submit" class="btn btn-block" style="padding:12px" id="register-btn">Tạo tài khoản Học viên</button>

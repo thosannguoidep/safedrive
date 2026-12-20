@@ -13,6 +13,7 @@ router.post("/social-login", ctrl.socialLoginStudent);
 router.post("/forgot-password", ctrl.requestPasswordReset);
 router.post("/reset-password", ctrl.confirmPasswordReset);
 router.post("/staff-login", ctrl.loginStaff);
+router.put("/staff-password", authRequired, ctrl.changeStaffPassword);
 router.get("/me", authRequired, ctrl.me);
 
 module.exports = router;

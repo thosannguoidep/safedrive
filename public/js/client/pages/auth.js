@@ -544,6 +544,11 @@ if (registerForm) {
       err.textContent = "Mật khẩu nhập lại không khớp";
       return;
     }
+    const privacyBox = document.getElementById("reg-privacy-consent");
+    if (privacyBox && !privacyBox.checked) {
+      err.textContent = "Vui lòng đồng ý với Chính sách bảo vệ dữ liệu cá nhân để tạo tài khoản";
+      return;
+    }
 
     const registerBtn = document.getElementById("register-btn");
     registerBtn.disabled = true;

@@ -3,45 +3,202 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Giỏ đăng ký khóa học — SafeDrive</title>
+  <title>Xác nhận hồ sơ đăng ký khóa học — SafeDrive</title>
+  <meta name="theme-color" content="#0b1536">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/client.css">
 </head>
 <body>
   <div id="site-header"></div>
 
-  <div class="page-head">
+  <div class="page-head page-head-compact">
     <div class="container">
-      <h1>Giỏ đăng ký khóa học</h1>
-      <p>Kiểm tra danh sách khóa học và chọn phương thức đóng học phí phù hợp</p>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Trang chủ</a>
+        <span>›</span>
+        <a href="courses.html">Khóa đào tạo</a>
+        <span>›</span>
+        <span>Hoàn tất hồ sơ đăng ký</span>
+      </nav>
+      <h1>Xác nhận hồ sơ đăng ký khóa học</h1>
+      <p>Kiểm tra thông tin khóa đào tạo, áp dụng mã ưu đãi và chọn hình thức đóng học phí</p>
     </div>
   </div>
 
   <section class="section">
-    <div class="container two-col">
-      <div class="panel">
-        <h2>Khóa học đã chọn</h2>
-        <div id="cart-items"></div>
+    <div class="container">
+      <!-- Thanh tiến trình 3 bước chuẩn UX Đăng ký dịch vụ -->
+      <div class="enroll-stepper" id="enroll-stepper">
+        <div class="step-node is-done">
+          <span class="step-num">✓</span>
+          <div>
+            <strong>Bước 1: Chọn khóa đào tạo</strong>
+            <span>Đã chọn hạng bằng phù hợp</span>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step-node is-active" id="step-node-2">
+          <span class="step-num">2</span>
+          <div>
+            <strong>Bước 2: Ưu đãi &amp; Hình thức đóng</strong>
+            <span>Áp mã giảm giá &amp; phương thức thanh toán</span>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step-node" id="step-node-3">
+          <span class="step-num">3</span>
+          <div>
+            <strong>Bước 3: Giữ suất thành công</strong>
+            <span>Nhận mã hồ sơ &amp; theo dõi lịch học</span>
+          </div>
+        </div>
       </div>
 
-      <aside class="panel sticky-aside">
-        <h2>Xác nhận đăng ký</h2>
-        <div class="cart-total"><span>Tổng học phí</span><span id="cart-total">0 đ</span></div>
-        <div class="form-group">
-          <label for="payment-method">Hình thức đóng học phí dự kiến</label>
-          <select id="payment-method">
-            <option value="cash">Tiền mặt trực tiếp tại trung tâm</option>
-            <option value="bank_transfer">Chuyển khoản ngân hàng</option>
-          </select>
+      <div class="two-col">
+        <div>
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+              <h2 style="margin:0;padding:0;border:none">Khóa đào tạo đăng ký</h2>
+              <a href="courses.html" style="font-size:13.5px;font-weight:600">Đổi khóa khác →</a>
+            </div>
+            <div id="cart-items"></div>
+          </div>
+
+          <!-- Lấp đầy không gian cột trái bằng Cam kết hợp đồng & Hướng dẫn chuẩn bị hồ sơ -->
+          <div class="panel guarantee-panel">
+            <h2>Quyền lợi &amp; Cam kết dành cho hồ sơ của bạn</h2>
+            <div class="guarantee-grid">
+              <div class="guarantee-item">
+                <span class="guarantee-icon">🛡️</span>
+                <div>
+                  <strong>Khóa cứng mức học phí trọn gói</strong>
+                  <p>Mức học phí và số tiền ưu đãi được lưu cố định trên hồ sơ ngay thời điểm xác nhận, không tăng giá suốt khóa học.</p>
+                </div>
+              </div>
+              <div class="guarantee-item">
+                <span class="guarantee-icon">💳</span>
+                <div>
+                  <strong>Đóng học phí linh hoạt làm 2 – 3 đợt</strong>
+                  <p>Chỉ cần đóng từ 40% khi nộp hồ sơ để giữ chỉ tiêu Sở GTVT. Được tự hủy hồ sơ miễn phí khi đang ở trạng thái <em>Chờ xử lý</em>.</p>
+                </div>
+              </div>
+              <div class="guarantee-item">
+                <span class="guarantee-icon">📋</span>
+                <div>
+                  <strong>Hỗ trợ hoàn thiện hồ sơ trong 15 phút</strong>
+                  <p>Chỉ cần mang CCCD gốc khi tới văn phòng, trung tâm chụp ảnh 3×4 miễn phí và hướng dẫn khám sức khỏe liên thông.</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6">
-          Sau khi gửi đăng ký, hệ thống sẽ giữ chỗ ngay và tạo hồ sơ ở trạng thái <strong>Chờ xử lý</strong>. Bạn có thể đóng học phí theo đợt và theo dõi biên lai trực tuyến.
-        </p>
-        <div class="error-text" id="cart-error"></div>
-        <button class="btn btn-block" id="checkout-btn">Xác nhận đăng ký khóa học</button>
-      </aside>
+
+        <aside class="panel sticky-aside">
+          <h2>Chi tiết học phí &amp; Ưu đãi</h2>
+
+          <!-- Ô nhập Mã Ưu đãi + Gợi ý chọn nhanh 1 chạm -->
+          <div class="promo-box">
+            <label for="promo-input">Mã ưu đãi tuyển sinh (nếu có)</label>
+            <div class="promo-input-row">
+              <input type="text" id="promo-input" placeholder="Nhập mã: SINHVIEN, SOM5, NHOM2" style="text-transform:uppercase">
+              <button type="button" class="btn btn-primary btn-sm" id="apply-promo-btn">Áp dụng</button>
+            </div>
+            <div class="promo-quick-chips">
+              <button type="button" class="promo-chip" data-promo="SINHVIEN">SINHVIEN (-500k)</button>
+              <button type="button" class="promo-chip" data-promo="SOM5">SOM5 (-5%)</button>
+              <button type="button" class="promo-chip" data-promo="NHOM2">NHOM2 (-800k)</button>
+            </div>
+            <div id="promo-feedback" class="promo-feedback"></div>
+          </div>
+
+          <!-- Bảng tính minh bạch Học phí gốc - Giảm giá - Đặt cọc đợt 1 - Còn lại -->
+          <div class="fee-summary-box">
+            <div class="fee-row">
+              <span>Học phí niêm yết</span>
+              <strong id="fee-subtotal">0 đ</strong>
+            </div>
+            <div class="fee-row fee-discount-row" id="fee-discount-row" style="display:none">
+              <span>Ưu đãi áp dụng (<span id="fee-discount-code"></span>)</span>
+              <strong id="fee-discount-val">-0 đ</strong>
+            </div>
+            <div class="fee-row fee-total-row">
+              <span>Học phí chính thức</span>
+              <strong id="cart-total">0 đ</strong>
+            </div>
+            <div class="fee-split-box" id="fee-split-box">
+              <div class="fee-split-line">
+                <span>Đợt 1 dự kiến (40% giữ chỉ tiêu)</span>
+                <strong id="fee-deposit">0 đ</strong>
+              </div>
+              <div class="fee-split-line">
+                <span>Còn lại (đóng theo tiến độ DAT)</span>
+                <span id="fee-remaining">0 đ</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Thẻ chọn Hình thức đóng học phí có Icon trực quan (thay thế dropdown) -->
+          <div class="form-group" style="margin-top:16px">
+            <label>Chọn hình thức đóng học phí đợt 1</label>
+            <input type="hidden" id="payment-method" value="bank_transfer">
+            <div class="pay-method-cards" id="pay-method-cards">
+              <button type="button" class="pay-method-card active" data-method="bank_transfer">
+                <div class="pay-card-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                </div>
+                <div class="pay-card-text">
+                  <strong>Chuyển khoản ngân hàng (VietQR)</strong>
+                  <span>Hiển thị mã QR &amp; nội dung chuyển khoản chuẩn sau khi xác nhận</span>
+                </div>
+              </button>
+
+              <button type="button" class="pay-method-card" data-method="cash">
+                <div class="pay-card-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v5"/></svg>
+                </div>
+                <div class="pay-card-text">
+                  <strong>Đóng trực tiếp tại văn phòng</strong>
+                  <span>Giữ suất online trước, đóng tiền mặt/quẹt thẻ khi nộp hồ sơ giấy</span>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Checkbox Đồng ý Chính sách Bảo mật Dữ liệu Cá nhân (Nghị định 13/2023/NĐ-CP) -->
+          <label class="consent-check" for="privacy-consent">
+            <input type="checkbox" id="privacy-consent" checked>
+            <span>Tôi xác nhận thông tin đăng ký và đồng ý với <a href="#" data-open-privacy="1">Chính sách bảo vệ dữ liệu cá nhân</a> của SafeDrive.</span>
+          </label>
+
+          <div class="error-text" id="cart-error"></div>
+          <button class="btn btn-block" style="padding:13px 18px;font-size:15px" id="checkout-btn">
+            Hoàn tất đăng ký &amp; Giữ suất học →
+          </button>
+        </aside>
+      </div>
     </div>
   </section>
+
+  <!-- Modal Xác nhận Giữ suất Thành công + Hướng dẫn VietQR & Bước tiếp theo -->
+  <div class="modal" id="enroll-success-modal">
+    <div class="modal-box" style="max-width:520px">
+      <div class="enroll-success-head">
+        <div class="enroll-success-icon">✓</div>
+        <div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--success);text-transform:uppercase;letter-spacing:0.06em">Đã ghi nhận vào hệ thống</div>
+          <h3 style="margin:2px 0 0;padding:0;border:none">Đăng ký giữ suất thành công!</h3>
+        </div>
+      </div>
+
+      <div id="enroll-success-body" style="margin-top:14px"></div>
+
+      <div class="modal-actions" style="justify-content:space-between">
+        <a href="courses.html" class="btn btn-light">Xem khóa khác</a>
+        <a href="my-schedule.html" class="btn btn-primary">Theo dõi hồ sơ &amp; Lịch học →</a>
+      </div>
+    </div>
+  </div>
 
   <div id="site-footer"></div>
 

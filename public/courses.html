@@ -3,32 +3,54 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Khóa học - SafeDrive</title>
+  <title>Bảng học phí &amp; Khóa đào tạo lái xe — SafeDrive</title>
+  <meta name="description" content="Danh sách các khóa học lái xe ô tô hạng B1, B2, C đang mở tuyển sinh tại SafeDrive. Học phí trọn gói minh bạch, có ưu đãi sinh viên và đăng ký sớm.">
+  <meta name="theme-color" content="#0b1536">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/client.css">
 </head>
 <body>
   <div id="site-header"></div>
 
-  <div class="page-head">
+  <div class="page-head page-head-compact">
     <div class="container">
-      <h1>Danh sách khóa học</h1>
-      <p>Tìm kiếm khóa học theo tên hoặc hạng bằng lái</p>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Trang chủ</a>
+        <span>›</span>
+        <span>Khóa đào tạo</span>
+      </nav>
+      <h1>Khóa đào tạo &amp; Bảng học phí trọn gói</h1>
+      <p>Chọn nhanh hạng bằng phù hợp — cam kết không phát sinh chi phí ngoài hợp đồng</p>
     </div>
   </div>
 
   <section class="section">
     <div class="container">
-      <div class="filter-bar">
-        <input type="text" id="keyword" placeholder="Nhập tên khóa học...">
-        <select id="license">
-          <option value="">Tất cả hạng bằng</option>
-          <option value="B1">B1</option>
-          <option value="B2">B2</option>
-          <option value="C">C</option>
-        </select>
-        <button class="btn btn-primary" id="search-btn">Tìm kiếm</button>
+      <!-- Bộ lọc nhanh 1 chạm bằng Filter Chips + Sắp xếp tức thì -->
+      <div class="catalog-controls">
+        <div class="license-pills" id="license-pills" role="tablist" aria-label="Lọc nhanh theo hạng bằng">
+          <button type="button" class="license-pill active" data-lic="">Tất cả khóa học</button>
+          <button type="button" class="license-pill" data-lic="B1">Hạng B1 · Số tự động</button>
+          <button type="button" class="license-pill" data-lic="B2">Hạng B2 · Số sàn</button>
+          <button type="button" class="license-pill" data-lic="C">Hạng C · Xe tải</button>
+        </div>
+
+        <div class="catalog-search-sort">
+          <input type="text" id="keyword" placeholder="Tìm nhanh khóa học (VD: cấp tốc, 1 kèm 1)..." aria-label="Tìm tên khóa học">
+          <select id="sort-by" aria-label="Sắp xếp danh sách">
+            <option value="recommended">Sắp xếp: Đề xuất</option>
+            <option value="price_asc">Học phí: Thấp → Cao</option>
+            <option value="date_asc">Khai giảng: Gần nhất</option>
+          </select>
+        </div>
       </div>
+
+      <div class="promo-strip">
+        <span class="promo-strip-badge">ƯU ĐÃI TUYỂN SINH</span>
+        <span>Nhập mã <code>SINHVIEN</code> giảm thêm <strong>500.000đ</strong>, mã <code>SOM5</code> giảm <strong>5%</strong> đăng ký sớm, hoặc <code>NHOM2</code> giảm <strong>800.000đ</strong> khi đăng ký từ 2 người ở bước xác nhận hồ sơ.</span>
+      </div>
+
       <div class="course-grid" id="course-list"></div>
     </div>
   </section>

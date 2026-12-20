@@ -3,16 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chi tiết khóa học — SafeDrive</title>
+  <title>Chi tiết khóa đào tạo — SafeDrive</title>
+  <meta name="theme-color" content="#0b1536">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/client.css">
 </head>
-<body>
+<body class="has-mobile-cta">
   <div id="site-header"></div>
 
-  <div class="page-head">
+  <div class="page-head page-head-compact">
     <div class="container">
-      <h1 id="course-title">Chi tiết khóa học</h1>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Trang chủ</a>
+        <span>›</span>
+        <a href="courses.html">Khóa đào tạo</a>
+        <span>›</span>
+        <span id="crumb-course-name">Chi tiết khóa học</span>
+      </nav>
+      <h1 id="course-title">Đang tải khóa đào tạo...</h1>
       <p id="course-sub"></p>
     </div>
   </div>
@@ -22,7 +31,44 @@
       <div>
         <div class="panel">
           <h2>Giới thiệu chương trình đào tạo</h2>
-          <p id="course-desc" style="color:var(--text-secondary);line-height:1.75">Đang tải...</p>
+          <p id="course-desc" style="color:var(--text-secondary);line-height:1.78;margin-bottom:18px">Đang tải thông tin...</p>
+
+          <h3 class="sub-heading">Học phí trọn gói đã bao gồm</h3>
+          <div class="included-grid">
+            <div class="included-item">✓ Tài liệu 600 câu lý thuyết &amp; phần mềm 120 tình huống mô phỏng</div>
+            <div class="included-item">✓ 100% chi phí xăng xe, khấu hao xe tập &amp; bãi tập sa hình</div>
+            <div class="included-item">✓ Xe tập đời mới có điều hòa, bảo dưỡng định kỳ an toàn</div>
+            <div class="included-item">✓ Giảng viên hướng dẫn tận tâm, cam kết không vòi vĩnh phụ phí</div>
+            <div class="included-item">✓ Đăng ký lịch tập ca tối hoặc Thứ 7, Chủ nhật không phụ thu</div>
+            <div class="included-item">✓ Theo dõi giờ lái thực tế &amp; biên lai học phí điện tử 24/7</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Lộ trình đào tạo 4 giai đoạn</h2>
+          <div class="curriculum-timeline" id="course-curriculum"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Khung giờ học &amp; Hồ sơ nhập học</h2>
+          <div class="schedule-dossier-split">
+            <div>
+              <h3 class="sub-heading">Ca tập tự chọn linh hoạt</h3>
+              <ul class="clean-check-list">
+                <li><strong>Ca sáng:</strong> 07:30 – 11:30 (Thứ 2 – Chủ nhật)</li>
+                <li><strong>Ca chiều:</strong> 13:30 – 17:30 (Thứ 2 – Chủ nhật)</li>
+                <li><strong>Lý thuyết &amp; Mô phỏng tối:</strong> 19:30 – 21:30 (Online / Trực tiếp)</li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="sub-heading">Hồ sơ nộp tại văn phòng</h3>
+              <ul class="clean-check-list">
+                <li>01 bản photo CCCD gắn chip (không cần công chứng)</li>
+                <li>06 ảnh 3×4 phông xanh (hỗ trợ chụp miễn phí tại trung tâm)</li>
+                <li>Giấy khám sức khỏe người lái xe cơ giới đúng hạng bằng</li>
+              </ul>
+            </div>
+          </div>
         </div>
 
         <div class="panel">
@@ -35,15 +81,38 @@
       <aside class="panel sticky-aside">
         <h2>Thông tin tuyển sinh</h2>
         <ul class="info-list" id="course-info"></ul>
-        <div class="price-block" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
-          <span class="price-label">Học phí trọn gói</span>
-          <div class="price" id="course-price"></div>
+
+        <div class="detail-price-box">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+            <span class="price-label">Học phí trọn gói</span>
+            <span id="course-promo-pill" class="thumb-promo-pill" style="display:none"></span>
+          </div>
+          <div id="course-old-price" class="price-old" style="display:none"></div>
+          <div class="price" id="course-price" style="font-size:28px;margin-top:2px"></div>
+          <div class="installment-hint" id="course-installment-hint"></div>
         </div>
-        <button class="btn btn-block" id="enroll-now-btn" style="margin-bottom:10px">Đăng ký khóa học ngay</button>
-        <button class="btn btn-light btn-block" id="add-cart-btn">+ Thêm vào giỏ đăng ký</button>
+
+        <button class="btn btn-block" id="enroll-now-btn" style="padding:13px 18px;font-size:15px">
+          Đăng ký giữ suất khóa này →
+        </button>
+
+        <div class="aside-reassure">
+          <div>✓ Giữ suất online miễn phí — chưa cần nộp tiền ngay trên web</div>
+          <div>✓ Có thể áp thêm mã ưu đãi <code>SINHVIEN</code> / <code>SOM5</code> ở bước kế tiếp</div>
+          <div>✓ Cần tư vấn gấp? Gọi <a href="tel:0900000000"><strong>0900 000 000</strong></a></div>
+        </div>
       </aside>
     </div>
   </section>
+
+  <!-- Thanh Đăng ký cố định dưới đáy màn hình trên Điện thoại -->
+  <div class="mobile-sticky-cta" id="mobile-sticky-cta">
+    <div>
+      <span class="mobile-cta-label">Học phí trọn gói</span>
+      <strong class="mobile-cta-price" id="mobile-course-price">...</strong>
+    </div>
+    <button type="button" class="btn" id="mobile-enroll-btn">Đăng ký giữ suất →</button>
+  </div>
 
   <div id="site-footer"></div>
 

@@ -28,6 +28,11 @@ app.use("/api", apiNotFound);
 const publicDir = path.join(__dirname, "../public");
 app.use(express.static(publicDir));
 
+// Trang 404 thân thiện cho các đường dẫn trang không tồn tại
+app.use((req, res) => {
+  res.status(404).sendFile(path.join(publicDir, "404.html"));
+});
+
 // Xử lý lỗi tập trung
 app.use(globalErrorHandler);
 

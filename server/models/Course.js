@@ -6,7 +6,9 @@ const courseSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     license_type: { type: String, required: true }, // B1, B2, C, D, E
     description: { type: String, default: "" },
+    original_fee: { type: Number, default: 0, min: 0 },
     tuition_fee: { type: Number, required: true, min: 0 },
+    promo_label: { type: String, default: "" },
     theory_hours: { type: Number, required: true, min: 0 },
     practice_hours: { type: Number, required: true, min: 0 },
     max_students: { type: Number, default: 30 },

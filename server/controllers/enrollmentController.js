@@ -1,14 +1,27 @@
 const Enrollment = require("../models/Enrollment");
 const TuitionPayment = require("../models/TuitionPayment");
 const enrollmentService = require("../services/enrollmentService");
+const { listPublicPromos, evaluatePromoCode } = require("../services/promoService");
 const { ROLES, ENROLLMENT_STATUS } = require("../constants");
 const { wrapController } = require("../utils/helpers");
+
+const checkPromo = async (req, res) => {
+  const { code, subtotal } = req.body;
+  const result = evaluatePromoCode(code, subtotal);
+  res.json(result);
+};
+
+const promos = async (req, res) => {
+  res.json(listPublicPromos());
+};
 
 const create = async (req, res) => {
   const created = await enrollmentService.createEnrollments({
     studentId: req.user.id,
     items: req.body.items,
     paymentMethod: req.body.payment_method,
+    promoCode: req.body.promo_code,
+    privacyAccepted: req.body.privacy_accepted,
   });
   res.status(201).json({ message: "Đăng ký khóa học thành công", enrollments: created });
 };
@@ -83,6 +96,8 @@ const reconcile = async (req, res) => {
 };
 
 module.exports = wrapController({
+  promos,
+  checkPromo,
   create,
   myEnrollments,
   list,

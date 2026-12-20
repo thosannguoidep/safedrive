@@ -54,27 +54,31 @@ async function seedSampleData({ clearExisting = false } = {}) {
   const courses = await Course.create([
     {
       _id: OID("0201"), category_id: cats[0]._id, name: "Khóa B1 số tự động - Cấp tốc", license_type: "B1",
-      description: "Lộ trình học ngắn hạn dành cho người đi làm, học lý thuyết online và thực hành buổi tối.",
-      tuition_fee: 11500000, theory_hours: 136, practice_hours: 56, max_students: 25,
-      enrolled_count: 2, start_date: daysFromNow(10),
+      description: "Chương trình tối ưu cho người đi làm bận rộn: học lý thuyết & 120 tình huống mô phỏng trực tuyến buổi tối, thực hành xe Vios/Accent số tự động đời mới 1 kèm 1 và chạy đủ 710 km DAT chuẩn quy định Bộ GTVT.",
+      original_fee: 12800000, tuition_fee: 11500000, promo_label: "Ưu đãi tuyển sinh -10%",
+      theory_hours: 136, practice_hours: 56, max_students: 25,
+      enrolled_count: 19, start_date: daysFromNow(10),
     },
     {
       _id: OID("0202"), category_id: cats[1]._id, name: "Khóa B2 số sàn - Tiêu chuẩn", license_type: "B2",
-      description: "Khóa học đầy đủ lý thuyết, sa hình, đường trường với xe số sàn.",
-      tuition_fee: 14500000, theory_hours: 168, practice_hours: 84, max_students: 30,
-      enrolled_count: 3, start_date: daysFromNow(15),
+      description: "Đào tạo bài bản cả xe số sàn lẫn số tự động, đủ điều kiện lái xe gia đình đến 9 chỗ và hành nghề kinh doanh vận tải. Bao trọn gói xăng xe, sân tập 11 bài sa hình cảm biến và 810 km đường trường DAT.",
+      original_fee: 15800000, tuition_fee: 14500000, promo_label: "Tiết kiệm 1.300.000đ",
+      theory_hours: 168, practice_hours: 84, max_students: 30,
+      enrolled_count: 22, start_date: daysFromNow(15),
     },
     {
-      _id: OID("0203"), category_id: cats[1]._id, name: "Khóa B2 - Kèm cặp 1 kèm 1", license_type: "B2",
-      description: "Giáo viên kèm riêng, lịch học linh hoạt theo yêu cầu học viên.",
-      tuition_fee: 18000000, theory_hours: 168, practice_hours: 100, max_students: 10,
-      enrolled_count: 0, start_date: daysFromNow(7),
+      _id: OID("0203"), category_id: cats[1]._id, name: "Khóa B2 VIP - Kèm riêng 1 Thầy 1 Xe", license_type: "B2",
+      description: "Đặc quyền 1 giảng viên kèm riêng 1 học viên xuyên suốt khóa học, chủ động chọn lịch tập tất cả các ngày trong tuần (kể cả Thứ 7, Chủ nhật), đưa đón gần khu vực trung tâm và ôn luyện không giới hạn trên xe chip.",
+      original_fee: 0, tuition_fee: 18000000, promo_label: "",
+      theory_hours: 168, practice_hours: 100, max_students: 12,
+      enrolled_count: 9, start_date: daysFromNow(7),
     },
     {
-      _id: OID("0204"), category_id: cats[2]._id, name: "Khóa hạng C - Xe tải", license_type: "C",
-      description: "Đào tạo lái xe tải trên 3.5 tấn, phù hợp học viên muốn hành nghề vận tải.",
-      tuition_fee: 17500000, theory_hours: 168, practice_hours: 94, max_students: 20,
-      enrolled_count: 1, start_date: daysFromNow(30),
+      _id: OID("0204"), category_id: cats[2]._id, name: "Khóa hạng C - Xe tải chuyên nghiệp", license_type: "C",
+      description: "Đào tạo lái xe tải trên 3.5 tấn và toàn bộ quyền lợi của bằng B1, B2. Thực hành trực tiếp trên dòng xe tải thùng tiêu chuẩn sát hạch, rèn kỹ năng căn đường hẹp, ghép ngang và 825 km DAT vận tải đường dài.",
+      original_fee: 18500000, tuition_fee: 17500000, promo_label: "Hỗ trợ học nghề -1Tr",
+      theory_hours: 168, practice_hours: 94, max_students: 20,
+      enrolled_count: 14, start_date: daysFromNow(24),
     },
   ]);
 
@@ -91,12 +95,12 @@ async function seedSampleData({ clearExisting = false } = {}) {
   ]);
 
   const enrollments = await Enrollment.create([
-    { student_id: students[0]._id, course_id: courses[0]._id, total_fee: 11500000, paid_amount: 11500000, status: "confirmed", result: "in_progress" },
-    { student_id: students[1]._id, course_id: courses[1]._id, total_fee: 14500000, paid_amount: 8000000, status: "pending", result: "in_progress" },
-    { student_id: students[2]._id, course_id: courses[1]._id, total_fee: 14500000, paid_amount: 14500000, status: "confirmed", result: "passed" },
-    { student_id: students[1]._id, course_id: courses[0]._id, total_fee: 11500000, paid_amount: 5000000, status: "pending", result: "in_progress" },
-    { student_id: students[0]._id, course_id: courses[1]._id, total_fee: 14500000, paid_amount: 14500000, status: "confirmed", result: "failed" },
-    { student_id: students[2]._id, course_id: courses[3]._id, total_fee: 17500000, paid_amount: 6000000, status: "pending", result: "in_progress" },
+    { student_id: students[0]._id, course_id: courses[0]._id, original_fee: 11500000, total_fee: 11500000, paid_amount: 11500000, status: "confirmed", result: "in_progress" },
+    { student_id: students[1]._id, course_id: courses[1]._id, original_fee: 14500000, total_fee: 14500000, paid_amount: 8000000, status: "pending", result: "in_progress" },
+    { student_id: students[2]._id, course_id: courses[1]._id, original_fee: 14500000, total_fee: 14500000, paid_amount: 14500000, status: "confirmed", result: "passed" },
+    { student_id: students[1]._id, course_id: courses[0]._id, original_fee: 11500000, discount_code: "SINHVIEN", discount_amount: 500000, total_fee: 11000000, paid_amount: 5000000, status: "pending", result: "in_progress" },
+    { student_id: students[0]._id, course_id: courses[1]._id, original_fee: 14500000, total_fee: 14500000, paid_amount: 14500000, status: "confirmed", result: "failed" },
+    { student_id: students[2]._id, course_id: courses[3]._id, original_fee: 17500000, total_fee: 17500000, paid_amount: 6000000, status: "pending", result: "in_progress" },
   ]);
 
   await TuitionPayment.create([
@@ -132,11 +136,17 @@ async function seedSampleData({ clearExisting = false } = {}) {
   ]);
 
   await Review.create([
-    { student_id: students[2]._id, course_id: courses[1]._id, rating: 5, comment: "Giáo viên nhiệt tình, sân tập rộng, đậu ngay lần đầu!" },
-    { student_id: students[0]._id, course_id: courses[0]._id, rating: 4, comment: "Lịch học linh hoạt, xe mới." },
+    { student_id: students[2]._id, course_id: courses[1]._id, rating: 5, comment: "Giáo viên hướng dẫn cực kỳ tận tâm, sân tập sa hình rộng rãi chuẩn cảm biến, mình thi đậu sát hạch ngay lần đầu!" },
+    { student_id: students[1]._id, course_id: courses[1]._id, rating: 5, comment: "Học phí minh bạch đúng cam kết, có biên lai từng đợt rõ ràng trên hệ thống web." },
+    { student_id: students[0]._id, course_id: courses[0]._id, rating: 5, comment: "Xe tập số tự động đời mới máy lạnh mát, thầy dạy dễ hiểu và hỗ trợ xếp lịch buổi tối rất linh hoạt." },
+    { student_id: students[1]._id, course_id: courses[0]._id, rating: 5, comment: "Mình áp mã sinh viên được giảm trực tiếp trên hồ sơ, thủ tục nhanh gọn không phải chờ đợi." },
+    { student_id: students[0]._id, course_id: courses[2]._id, rating: 5, comment: "Gói kèm riêng 1-1 đáng đồng tiền, được cầm lái liên tục không phải chờ ghép xe." },
+    { student_id: students[2]._id, course_id: courses[3]._id, rating: 5, comment: "Xe tải tập lái bảo dưỡng tốt, thầy chỉ mẹo ghép ngang và căn vạch bánh xe rất chuẩn." },
   ]);
-  await Course.findByIdAndUpdate(courses[1]._id, { avg_rating: 5, review_count: 1 });
-  await Course.findByIdAndUpdate(courses[0]._id, { avg_rating: 4, review_count: 1 });
+  await Course.findByIdAndUpdate(courses[0]._id, { avg_rating: 5, review_count: 2 });
+  await Course.findByIdAndUpdate(courses[1]._id, { avg_rating: 5, review_count: 2 });
+  await Course.findByIdAndUpdate(courses[2]._id, { avg_rating: 5, review_count: 1 });
+  await Course.findByIdAndUpdate(courses[3]._id, { avg_rating: 5, review_count: 1 });
 
   await Contact.create([
     { full_name: "Hoàng Văn Nam", phone: "0988776655", message: "Cần tư vấn khóa B2 học cuối tuần tại Hải Phòng.", status: "new" },

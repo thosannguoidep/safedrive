@@ -3,38 +3,81 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Liên hệ - SafeDrive</title>
+  <title>Tư vấn lộ trình &amp; Sân tập — SafeDrive</title>
+  <meta name="theme-color" content="#0b1536">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/client.css">
 </head>
 <body>
   <div id="site-header"></div>
 
-  <div class="page-head">
+  <div class="page-head page-head-compact">
     <div class="container">
-      <h1>Liên hệ tư vấn</h1>
-      <p>Để lại thông tin, trung tâm sẽ liên hệ lại trong thời gian sớm nhất</p>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="index.html">Trang chủ</a>
+        <span>›</span>
+        <span>Tư vấn &amp; Vị trí sân tập</span>
+      </nav>
+      <h1>Tư vấn chọn khóa học &amp; Địa điểm sân tập</h1>
+      <p>Để lại số điện thoại, cán bộ tuyển sinh sẽ gọi tư vấn lộ trình phù hợp trong vòng 15 phút</p>
     </div>
   </div>
 
   <section class="section">
     <div class="container two-col">
       <div class="panel">
-        <h2>Gửi yêu cầu tư vấn</h2>
-        <div class="form-group"><label for="c-name">Họ và tên *</label><input type="text" id="c-name" placeholder="Nhập họ và tên"></div>
-        <div class="form-group"><label for="c-phone">Số điện thoại *</label><input type="text" id="c-phone" placeholder="VD: 0912345678"></div>
-        <div class="form-group"><label for="c-msg">Nội dung cần tư vấn</label><textarea id="c-msg" rows="4" placeholder="VD: Tư vấn khóa B2 học buổi tối..."></textarea></div>
+        <h2>Đăng ký nhận tư vấn miễn phí</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="c-name">Họ và tên *</label>
+            <input type="text" id="c-name" placeholder="Nhập họ và tên của bạn">
+          </div>
+          <div class="form-group">
+            <label for="c-phone">Số điện thoại / Zalo *</label>
+            <input type="tel" id="c-phone" placeholder="VD: 0912345678">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Chọn nhanh chủ đề bạn đang quan tâm</label>
+          <div class="topic-chips" id="topic-chips">
+            <button type="button" class="promo-chip" data-topic="Tư vấn khóa Hạng B1 số tự động cho người đi làm">Hạng B1 số tự động</button>
+            <button type="button" class="promo-chip" data-topic="Tư vấn khóa Hạng B2 học buổi tối & cuối tuần">Hạng B2 học tối/cuối tuần</button>
+            <button type="button" class="promo-chip" data-topic="Tư vấn khóa Hạng C xe tải & thủ tục khám sức khỏe">Hạng C xe tải</button>
+            <button type="button" class="promo-chip" data-topic="Tư vấn lộ trình chia đợt đóng học phí & ưu đãi sinh viên">Chia đợt đóng &amp; Ưu đãi</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="c-msg">Nội dung cần giải đáp</label>
+          <textarea id="c-msg" rows="4" placeholder="VD: Mình rảnh tối T3, T5 và Chủ nhật, muốn học bằng B2 sớm nhất..."></textarea>
+        </div>
+
+        <div id="c-success-banner" class="otp-banner" style="display:none;background:var(--success-bg);border-color:var(--success-border);color:var(--success)"></div>
         <div class="error-text" id="c-error"></div>
-        <button class="btn" id="c-send">Gửi yêu cầu</button>
+        <button class="btn btn-block" style="padding:12px" id="c-send">Gửi yêu cầu tư vấn ngay →</button>
       </div>
-      <div class="panel">
-        <h2>Thông tin trung tâm</h2>
-        <ul class="info-list">
-          <li><span>Hotline</span><strong>0900 000 000</strong></li>
-          <li><span>Email</span><strong>contact@safedrive.vn</strong></li>
-          <li><span>Địa chỉ</span><strong>Hải Phòng</strong></li>
-          <li><span>Giờ làm việc</span><strong>7:30 - 17:30</strong></li>
-        </ul>
+
+      <div>
+        <div class="panel">
+          <h2>Văn phòng tuyển sinh &amp; Sân sát hạch</h2>
+          <ul class="info-list">
+            <li><span>Hotline / Zalo 24/7</span><strong><a href="tel:0900000000">0900 000 000</a></strong></li>
+            <li><span>Email hỗ trợ</span><strong>contact@safedrive.vn</strong></li>
+            <li><span>Địa chỉ sân tập</span><strong>Quận Lê Chân, TP. Hải Phòng</strong></li>
+            <li><span>Giờ tiếp nhận hồ sơ</span><strong>07:30 – 18:00 (Thứ 2 – Chủ nhật)</strong></li>
+          </ul>
+
+          <div class="map-embed-wrap">
+            <iframe
+              title="Bản đồ vị trí Sân tập lái xe SafeDrive Hải Phòng"
+              src="https://www.google.com/maps?q=Le+Chan,+Hai+Phong,+Vietnam&output=embed"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+          </div>
+        </div>
       </div>
     </div>
   </section>

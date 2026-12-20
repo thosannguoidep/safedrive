@@ -530,13 +530,47 @@ const confirmPasswordReset = async (req, res) => {
   });
 };
 
+// Bộ đếm chống dò mật khẩu cổng nội bộ (Brute-force Rate Limiter: tối đa 5 lần sai liên tiếp / 5 phút)
+const staffLoginAttempts = new Map();
+const STAFF_MAX_ATTEMPTS = 5;
+const STAFF_LOCK_WINDOW_MS = 5 * 60 * 1000;
+
+function getAttemptKey(req, username) {
+  const ip = String(req.headers["x-forwarded-for"] || req.ip || "local").split(",")[0].trim();
+  return `${ip}::${String(username || "").trim().toLowerCase()}`;
+}
+
 const loginStaff = async (req, res) => {
   const { username, password } = req.body;
   if (!username || !password) {
     return res.status(400).json({ message: "Vui lòng nhập tên đăng nhập và mật khẩu" });
   }
-  const user = await User.findOne({ username: String(username).trim() });
+  const cleanUser = String(username).trim();
+  const attemptKey = getAttemptKey(req, cleanUser);
+  const now = Date.now();
+  const record = staffLoginAttempts.get(attemptKey);
+  if (record && record.lockedUntil && record.lockedUntil > now) {
+    const remainSec = Math.ceil((record.lockedUntil - now) / 1000);
+    return res.status(429).json({
+      message: `Tài khoản tạm khóa bảo mật do nhập sai quá ${STAFF_MAX_ATTEMPTS} lần. Vui lòng thử lại sau ${remainSec} giây.`,
+    });
+  }
+
+  const registerFail = () => {
+    const cur = staffLoginAttempts.get(attemptKey);
+    const count = cur && now - cur.firstAt < STAFF_LOCK_WINDOW_MS ? cur.count + 1 : 1;
+    const next = {
+      count,
+      firstAt: cur && count > 1 ? cur.firstAt : now,
+      lockedUntil: count >= STAFF_MAX_ATTEMPTS ? now + STAFF_LOCK_WINDOW_MS : 0,
+    };
+    staffLoginAttempts.set(attemptKey, next);
+    return Math.max(0, STAFF_MAX_ATTEMPTS - count);
+  };
+
+  const user = await User.findOne({ username: cleanUser });
   if (!user) {
+    registerFail();
     return res.status(401).json({ message: "Tài khoản hoặc mật khẩu không đúng" });
   }
   if (user.status === USER_STATUS.LOCKED) {
@@ -544,14 +578,47 @@ const loginStaff = async (req, res) => {
   }
   const ok = await bcrypt.compare(String(password), user.password);
   if (!ok) {
-    return res.status(401).json({ message: "Tài khoản hoặc mật khẩu không đúng" });
+    const remain = registerFail();
+    return res.status(401).json({
+      message:
+        remain === 0
+          ? `Nhập sai quá ${STAFF_MAX_ATTEMPTS} lần liên tiếp. Tạm khóa đăng nhập trong 5 phút.`
+          : `Tài khoản hoặc mật khẩu không đúng (còn ${remain} lần thử)`,
+    });
   }
+
+  staffLoginAttempts.delete(attemptKey);
   const token = sign({ id: user._id, role: user.role });
   res.json({
     message: "Đăng nhập thành công",
     token,
     user: { id: user._id, full_name: user.full_name, username: user.username, role: user.role },
   });
+};
+
+// PUT /api/auth/staff-password  (Nhân sự tự đổi mật khẩu của chính mình để không dùng mật khẩu mặc định)
+const changeStaffPassword = async (req, res) => {
+  if (req.user.role === ROLES.STUDENT) {
+    return res.status(403).json({ message: "Chỉ dành cho tài khoản nhân sự nội bộ" });
+  }
+  const { current_password, new_password } = req.body;
+  if (!current_password || !new_password) {
+    return res.status(400).json({ message: "Vui lòng nhập mật khẩu hiện tại và mật khẩu mới" });
+  }
+  if (String(new_password).length < 6) {
+    return res.status(400).json({ message: "Mật khẩu mới phải có ít nhất 6 ký tự" });
+  }
+  const user = await User.findById(req.user.id);
+  if (!user) {
+    return res.status(404).json({ message: "Không tìm thấy tài khoản nhân sự" });
+  }
+  const ok = await bcrypt.compare(String(current_password), user.password);
+  if (!ok) {
+    return res.status(400).json({ message: "Mật khẩu hiện tại không chính xác" });
+  }
+  user.password = await bcrypt.hash(String(new_password), 10);
+  await user.save();
+  res.json({ message: "Đã cập nhật mật khẩu bảo mật mới thành công" });
 };
 
 const me = async (req, res) => {
@@ -579,5 +646,6 @@ module.exports = wrapController({
   requestPasswordReset,
   confirmPasswordReset,
   loginStaff,
+  changeStaffPassword,
   me,
 });

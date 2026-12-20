@@ -3,6 +3,7 @@ const Course = require("../models/Course");
 const TuitionPayment = require("../models/TuitionPayment");
 const TeachingSchedule = require("../models/TeachingSchedule");
 const { createHttpError } = require("../middleware/errorHandler");
+const { evaluatePromoCode, allocateDiscountsAcrossCourses } = require("./promoService");
 const {
   ROLES,
   COURSE_STATUS,
@@ -12,9 +13,12 @@ const {
   SCHEDULE_STATUS,
 } = require("../constants");
 
-async function createEnrollments({ studentId, items, paymentMethod }) {
+async function createEnrollments({ studentId, items, paymentMethod, promoCode, privacyAccepted }) {
   if (!Array.isArray(items) || items.length === 0) {
-    throw createHttpError(400, "Giỏ đăng ký trống");
+    throw createHttpError(400, "Danh sách khóa đăng ký đang trống");
+  }
+  if (privacyAccepted === false) {
+    throw createHttpError(400, "Vui lòng đồng ý với Chính sách bảo vệ dữ liệu cá nhân trước khi gửi hồ sơ");
   }
   const method = Object.values(PAYMENT_METHODS).includes(paymentMethod)
     ? paymentMethod
@@ -62,6 +66,11 @@ async function createEnrollments({ studentId, items, paymentMethod }) {
     }
   }
 
+  const fees = courseIds.map((cid) => courseMap.get(cid).tuition_fee);
+  const subtotal = fees.reduce((s, f) => s + f, 0);
+  const promoResult = evaluatePromoCode(promoCode, subtotal);
+  const perCourseDiscounts = allocateDiscountsAcrossCourses(fees, promoResult.discount_amount);
+
   const reservedCourseIds = [];
   for (const cid of courseIds) {
     const updated = await Course.findOneAndUpdate(
@@ -80,14 +89,23 @@ async function createEnrollments({ studentId, items, paymentMethod }) {
   }
 
   return Enrollment.create(
-    courseIds.map((cid) => ({
-      student_id: studentId,
-      course_id: cid,
-      total_fee: courseMap.get(cid).tuition_fee,
-      paid_amount: 0,
-      payment_method: method,
-      status: ENROLLMENT_STATUS.PENDING,
-    }))
+    courseIds.map((cid, idx) => {
+      const course = courseMap.get(cid);
+      const baseFee = course.tuition_fee;
+      const discountAmt = perCourseDiscounts[idx] || 0;
+      return {
+        student_id: studentId,
+        course_id: cid,
+        original_fee: baseFee,
+        discount_code: discountAmt > 0 ? promoResult.code : "",
+        discount_amount: discountAmt,
+        total_fee: Math.max(0, baseFee - discountAmt),
+        paid_amount: 0,
+        payment_method: method,
+        privacy_accepted: true,
+        status: ENROLLMENT_STATUS.PENDING,
+      };
+    })
   );
 }
 

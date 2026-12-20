@@ -75,23 +75,27 @@ async function init() {
         '<tr><td colspan="7" class="empty">Bạn chưa đăng ký khóa học nào. <a href="courses.html">Xem khóa học</a></td></tr>';
     } else {
       eTable.innerHTML =
-        "<tr><th>Khóa học</th><th>Học phí</th><th>Đã đóng</th><th>Còn nợ</th><th>Trạng thái</th><th>Kết quả</th><th>Thao tác</th></tr>" +
+        "<tr><th>Khóa đào tạo</th><th>Học phí chính thức</th><th>Đã đóng</th><th>Còn lại</th><th>Trạng thái</th><th>Kết quả</th><th>Thao tác</th></tr>" +
         enrollments
           .map((e) => {
             const debt = e.status === "cancelled" ? 0 : Math.max(0, e.total_fee - e.paid_amount);
             const canCancel = e.status === "pending" && e.paid_amount === 0;
+            const discountTag =
+              e.discount_amount > 0
+                ? `<div style="font-size:11.5px;color:var(--success);font-weight:600;margin-top:2px">Ưu đãi ${escapeHtml(e.discount_code || "")}: -${formatMoney(e.discount_amount)}</div>`
+                : "";
             return `<tr>
-              <td><strong>${escapeHtml(e.course_id ? e.course_id.name : "")}</strong></td>
+              <td><strong>${escapeHtml(e.course_id ? e.course_id.name : "")}</strong>${discountTag}</td>
               <td>${formatMoney(e.total_fee)}</td>
               <td>${formatMoney(e.paid_amount)}</td>
-              <td>${debt > 0 ? '<strong style="color:var(--danger)">' + formatMoney(debt) + "</strong>" : "0 đ"}</td>
+              <td>${debt > 0 ? '<strong style="color:var(--accent-dark)">' + formatMoney(debt) + "</strong>" : '<span style="color:var(--success);font-weight:600">Đã hoàn tất</span>'}</td>
               <td>${statusText[e.status] || escapeHtml(e.status)}</td>
               <td>${e.status === "cancelled" ? "-" : resultText[e.result] || ""}</td>
               <td>
                 <button class="btn btn-light btn-sm" data-receipts="${e._id}">Biên lai</button>
                 ${
                   canCancel
-                    ? `<button class="btn btn-danger btn-sm" data-cancel-enroll="${e._id}">Hủy đơn</button>`
+                    ? `<button class="btn btn-light btn-sm" style="color:var(--danger)" data-cancel-enroll="${e._id}">Hủy hồ sơ</button>`
                     : ""
                 }
               </td>

@@ -4,6 +4,7 @@ const Vehicle = require("../models/Vehicle");
 const TeachingSchedule = require("../models/TeachingSchedule");
 const Course = require("../models/Course");
 const Student = require("../models/Student");
+const { seedSampleData } = require("../utils/seedData");
 const { wrapController } = require("../utils/helpers");
 
 // GET /api/reports/summary
@@ -87,7 +88,10 @@ const exportData = async (req, res) => {
     "SĐT": e.student_id ? e.student_id.phone : "",
     "Khóa học": e.course_id ? e.course_id.name : "",
     "Hạng bằng": e.course_id ? e.course_id.license_type : "",
-    "Học phí": e.total_fee,
+    "Giá gốc": e.original_fee || e.total_fee,
+    "Mã ưu đãi": e.discount_code || "",
+    "Giảm giá": e.discount_amount || 0,
+    "Học phí phải đóng": e.total_fee,
     "Đã đóng": e.paid_amount,
     "Còn nợ": e.status === "cancelled" ? 0 : Math.max(0, e.total_fee - e.paid_amount),
     "Trạng thái": statusMap[e.status] || e.status,
@@ -97,4 +101,10 @@ const exportData = async (req, res) => {
   res.json(rows);
 };
 
-module.exports = wrapController({ summary, exportData });
+// POST /api/reports/reset-demo  (Khôi phục bộ dữ liệu mẫu sạch sẽ chỉ bằng 1 chạm trước buổi Demo / Bảo vệ)
+const resetDemo = async (req, res) => {
+  await seedSampleData({ clearExisting: true });
+  res.json({ message: "Đã khôi phục toàn bộ dữ liệu mẫu về trạng thái chuẩn ban đầu" });
+};
+
+module.exports = wrapController({ summary, exportData, resetDemo });

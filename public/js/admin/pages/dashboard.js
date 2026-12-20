@@ -53,6 +53,42 @@ async function loadAdminDashboard() {
     <div class="legend-row"><span>Đang bảo dưỡng</span><strong>${s.vehicleStatus.maintenance || 0}</strong></div>`;
 
   renderTodayTable(list);
+
+  // Tiện ích dành riêng cho Quản trị viên: Khôi phục dữ liệu mẫu sạch trước buổi Demo / Bảo vệ đồ án
+  let demoCard = document.getElementById("demo-reset-card");
+  if (!demoCard) {
+    const contentEl = document.querySelector(".content");
+    if (contentEl) {
+      demoCard = document.createElement("div");
+      demoCard.id = "demo-reset-card";
+      demoCard.className = "card";
+      demoCard.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+          <div>
+            <h2 style="margin:0 0 4px;padding:0;border:none">Công cụ chuẩn bị Demo &amp; Bảo vệ đồ án</h2>
+            <p style="font-size:13.5px;color:var(--muted);margin:0">Đưa toàn bộ khóa học, hồ sơ học viên, phiếu thu và đối soát kiểm toán về trạng thái mẫu chuẩn sạch sẽ.</p>
+          </div>
+          <button type="button" class="btn btn-light" id="reset-demo-btn">↻ Khôi phục dữ liệu mẫu sạch</button>
+        </div>`;
+      contentEl.appendChild(demoCard);
+      document.getElementById("reset-demo-btn").addEventListener("click", async () => {
+        if (!confirm("Bạn muốn khôi phục toàn bộ dữ liệu hệ thống về bộ dữ liệu mẫu sạch ban đầu?")) return;
+        const btn = document.getElementById("reset-demo-btn");
+        btn.disabled = true;
+        btn.textContent = "Đang khôi phục...";
+        try {
+          const res = await api("/reports/reset-demo", { method: "POST" });
+          toast(res.message || "Đã khôi phục dữ liệu mẫu", "success");
+          await loadAdminDashboard();
+        } catch (err) {
+          handleAdminError(err);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "↻ Khôi phục dữ liệu mẫu sạch";
+        }
+      });
+    }
+  }
 }
 
 // Dashboard cá nhân dành cho Giáo viên/HLV (tách biệt khỏi số liệu doanh thu toàn công ty)

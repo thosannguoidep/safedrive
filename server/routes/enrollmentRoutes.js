@@ -3,6 +3,8 @@ const router = express.Router();
 const ctrl = require("../controllers/enrollmentController");
 const { authRequired, adminOnly, studentOnly } = require("../middleware/auth");
 
+router.get("/promos", ctrl.promos);
+router.post("/check-promo", authRequired, studentOnly, ctrl.checkPromo);
 router.post("/", authRequired, studentOnly, ctrl.create);
 router.get("/me", authRequired, studentOnly, ctrl.myEnrollments);
 router.get("/", authRequired, adminOnly, ctrl.list);

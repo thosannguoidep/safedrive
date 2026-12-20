@@ -1,44 +1,80 @@
 const listBox = document.getElementById("course-list");
-const licenseSelect = document.getElementById("license");
-let initializedTypes = false;
+const pillsBox = document.getElementById("license-pills");
+const keywordInput = document.getElementById("keyword");
+const sortSelect = document.getElementById("sort-by");
 
-function syncLicenseOptions(courses) {
-  if (initializedTypes) return;
-  initializedTypes = true;
-  const defaults = ["B1", "B2", "C"];
-  const types = [...new Set([...defaults, ...courses.map((c) => c.license_type).filter(Boolean)])];
-  const current = licenseSelect.value;
-  licenseSelect.innerHTML =
-    '<option value="">Tất cả hạng bằng</option>' +
-    types.map((t) => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
-  licenseSelect.value = current;
+let allCourses = [];
+let activeLicense = (new URLSearchParams(location.search).get("license") || "").toUpperCase();
+
+function syncActivePill() {
+  pillsBox.querySelectorAll(".license-pill").forEach((btn) => {
+    btn.classList.toggle("active", (btn.dataset.lic || "") === activeLicense);
+  });
 }
 
-async function loadCourses() {
-  const keyword = document.getElementById("keyword").value.trim();
-  const license = licenseSelect.value;
-  const params = new URLSearchParams();
-  if (keyword) params.set("keyword", keyword);
-  if (license) params.set("license_type", license);
+function renderFilteredCourses() {
+  const kw = keywordInput.value.trim().toLowerCase();
+  const sortMode = sortSelect.value;
 
-  listBox.innerHTML = '<div class="empty" style="grid-column:1/-1">Đang tải...</div>';
-  try {
-    const courses = await api("/courses?" + params.toString());
-    syncLicenseOptions(courses);
-    if (!courses.length) {
-      listBox.innerHTML = '<div class="empty" style="grid-column:1/-1">Không có kết quả phù hợp.</div>';
-      return;
+  let filtered = allCourses.filter((c) => {
+    const licMatch = !activeLicense || String(c.license_type || "").toUpperCase() === activeLicense;
+    const kwMatch =
+      !kw ||
+      String(c.name || "").toLowerCase().includes(kw) ||
+      String(c.description || "").toLowerCase().includes(kw) ||
+      String(c.license_type || "").toLowerCase().includes(kw);
+    return licMatch && kwMatch;
+  });
+
+  if (sortMode === "price_asc") {
+    filtered = [...filtered].sort((a, b) => (a.tuition_fee || 0) - (b.tuition_fee || 0));
+  } else if (sortMode === "date_asc") {
+    filtered = [...filtered].sort((a, b) => {
+      const da = a.start_date ? new Date(a.start_date).getTime() : Number.MAX_SAFE_INTEGER;
+      const db = b.start_date ? new Date(b.start_date).getTime() : Number.MAX_SAFE_INTEGER;
+      return da - db;
+    });
+  }
+
+  if (!filtered.length) {
+    listBox.innerHTML =
+      '<div class="empty" style="grid-column:1/-1">Không tìm thấy khóa đào tạo khớp bộ lọc. <button type="button" class="btn btn-light btn-sm" id="reset-filter-btn" style="margin-left:8px">Xem tất cả khóa</button></div>';
+    const resetBtn = document.getElementById("reset-filter-btn");
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        activeLicense = "";
+        keywordInput.value = "";
+        syncActivePill();
+        renderFilteredCourses();
+      });
     }
-    listBox.innerHTML = courses.map(courseCardHtml).join("");
-    bindAddToCart(listBox, courses);
+    return;
+  }
+
+  listBox.innerHTML = filtered.map(courseCardHtml).join("");
+  bindAddToCart(listBox, filtered);
+}
+
+async function initCatalog() {
+  syncActivePill();
+  listBox.innerHTML = '<div class="empty" style="grid-column:1/-1">Đang tải danh sách khóa đào tạo...</div>';
+  try {
+    allCourses = await api("/courses");
+    renderFilteredCourses();
   } catch (err) {
     listBox.innerHTML = '<div class="empty" style="grid-column:1/-1">' + escapeHtml(err.message) + "</div>";
   }
 }
 
-document.getElementById("search-btn").addEventListener("click", loadCourses);
-document.getElementById("keyword").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") loadCourses();
+pillsBox.querySelectorAll(".license-pill").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    activeLicense = btn.dataset.lic || "";
+    syncActivePill();
+    renderFilteredCourses();
+  });
 });
-licenseSelect.addEventListener("change", loadCourses);
-loadCourses();
+
+keywordInput.addEventListener("input", renderFilteredCourses);
+sortSelect.addEventListener("change", renderFilteredCourses);
+
+initCatalog();

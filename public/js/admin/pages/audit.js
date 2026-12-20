@@ -32,7 +32,8 @@ async function loadSummary() {
 
     const diffStyle = s.difference !== 0 ? ' style="color:var(--danger)"' : "";
     document.getElementById("reconcile-box").innerHTML = `
-      <div class="legend-row"><span>Tổng học phí phải thu</span><strong>${formatMoney(s.totalFee)}</strong></div>
+      <div class="legend-row"><span>Tổng học phí phải thu (sau ưu đãi)</span><strong>${formatMoney(s.totalFee)}</strong></div>
+      <div class="legend-row"><span>Tổng ưu đãi học phí đã cấp</span><strong style="color:var(--success)">${formatMoney(s.totalDiscount || 0)}</strong></div>
       <div class="legend-row"><span>Tổng "đã đóng" ghi trên đơn</span><strong>${formatMoney(s.recordedPaid)}</strong></div>
       <div class="legend-row"><span>Tổng phiếu thu thực tế</span><strong>${formatMoney(s.receiptsTotal)}</strong></div>
       <div class="legend-row"><span>Chênh lệch (đơn − phiếu thu)</span><strong${diffStyle}>${formatMoney(s.difference)}</strong></div>
@@ -78,10 +79,14 @@ async function loadLedger() {
             : "";
           const mismatch = x.paid_amount !== x.payments_sum;
           const canReconcile = isAdmin && (mismatch || x.issues.includes("status_conflict"));
+          const discountMeta =
+            x.discount_amount > 0
+              ? `<div style="font-size:11.5px;color:var(--success);font-weight:600;margin-top:2px">Gốc ${formatMoney(x.original_fee)} · Mã ${escapeHtml(x.discount_code || "KM")} (-${formatMoney(x.discount_amount)})</div>`
+              : "";
           return `<tr${x.issues.length ? ' style="background:#fff7f5"' : ""}>
             <td><strong>${escapeHtml(x.student ? x.student.full_name : "")}</strong><br><small>${escapeHtml(x.student ? x.student.phone : "")}</small></td>
             <td>${escapeHtml(x.course ? x.course.name : "")}</td>
-            <td>${formatMoney(x.total_fee)}</td>
+            <td><strong>${formatMoney(x.total_fee)}</strong>${discountMeta}</td>
             <td>${formatMoney(x.paid_amount)}</td>
             <td${mismatch ? ' style="color:var(--danger);font-weight:700"' : ""}>${formatMoney(x.payments_sum)}<br><small>${x.payment_count} phiếu</small></td>
             <td>${x.debt > 0 ? formatMoney(x.debt) : "0 đ"}</td>

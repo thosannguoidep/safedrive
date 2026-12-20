@@ -72,6 +72,13 @@ function staffInitials(name) {
 }
 
 function initAdmin(pageKey, title) {
+  if (!document.querySelector('link[rel="icon"]')) {
+    const fav = document.createElement("link");
+    fav.rel = "icon";
+    fav.type = "image/svg+xml";
+    fav.href = "../favicon.svg";
+    document.head.appendChild(fav);
+  }
   const user = Session.getUser();
   if (!user || !ROLE_NAMES[user.role]) {
     location.href = "login.html";
@@ -126,6 +133,9 @@ function initAdmin(pageKey, title) {
       <span class="who-role">${roleName}</span>
       <span>${escapeHtml(user.full_name)}</span>
       <span class="who-avatar">${escapeHtml(staffInitials(user.full_name))}</span>
+      <button type="button" class="topbar-logout-btn" id="topbar-change-pw" title="Đổi mật khẩu tài khoản nội bộ">
+        <span>Đổi MK</span>
+      </button>
       <button type="button" class="topbar-logout-btn" id="topbar-logout" title="Đăng xuất">
         ${ICONS.logout}
         <span>Đăng xuất</span>
@@ -148,6 +158,7 @@ function initAdmin(pageKey, title) {
   };
   document.getElementById("admin-logout").addEventListener("click", triggerStaffLogout);
   document.getElementById("topbar-logout").addEventListener("click", triggerStaffLogout);
+  document.getElementById("topbar-change-pw").addEventListener("click", openStaffPasswordModal);
 
   // Nhấn lại phím tắt Ctrl + Alt + A (hoặc Alt + Shift + A) trong trang Admin để chuyển nhanh về trang Học viên
   document.addEventListener("keydown", (e) => {
@@ -158,6 +169,73 @@ function initAdmin(pageKey, title) {
   });
 
   return user;
+}
+
+function openStaffPasswordModal() {
+  let modal = document.getElementById("staff-pw-modal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "staff-pw-modal";
+    modal.className = "modal";
+    modal.innerHTML = `
+      <div class="modal-box" style="max-width:420px">
+        <h3>Đổi mật khẩu tài khoản nội bộ</h3>
+        <div class="form-group">
+          <label for="spw-current">Mật khẩu hiện tại *</label>
+          <input type="password" id="spw-current" placeholder="Nhập mật khẩu đang dùng">
+        </div>
+        <div class="form-group">
+          <label for="spw-new">Mật khẩu mới *</label>
+          <input type="password" id="spw-new" placeholder="Tối thiểu 6 ký tự">
+        </div>
+        <div class="form-group">
+          <label for="spw-confirm">Xác nhận mật khẩu mới *</label>
+          <input type="password" id="spw-confirm" placeholder="Nhập lại mật khẩu mới">
+        </div>
+        <div class="error-text" id="spw-error"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-light" id="spw-cancel">Hủy</button>
+          <button type="button" class="btn btn-primary" id="spw-save">Lưu mật khẩu mới</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+
+    document.getElementById("spw-cancel").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("spw-save").addEventListener("click", async () => {
+      const err = document.getElementById("spw-error");
+      err.textContent = "";
+      const cur = document.getElementById("spw-current").value;
+      const nw = document.getElementById("spw-new").value;
+      const cf = document.getElementById("spw-confirm").value;
+      if (!cur || !nw) {
+        err.textContent = "Vui lòng nhập đầy đủ mật khẩu hiện tại và mật khẩu mới";
+        return;
+      }
+      if (nw.length < 6) {
+        err.textContent = "Mật khẩu mới phải có ít nhất 6 ký tự";
+        return;
+      }
+      if (nw !== cf) {
+        err.textContent = "Mật khẩu xác nhận không khớp";
+        return;
+      }
+      try {
+        const res = await api("/auth/staff-password", {
+          method: "PUT",
+          body: { current_password: cur, new_password: nw },
+        });
+        modal.classList.remove("open");
+        toast(res.message || "Đổi mật khẩu thành công", "success");
+      } catch (e) {
+        err.textContent = e.message;
+      }
+    });
+  }
+  document.getElementById("spw-current").value = "";
+  document.getElementById("spw-new").value = "";
+  document.getElementById("spw-confirm").value = "";
+  document.getElementById("spw-error").textContent = "";
+  modal.classList.add("open");
 }
 
 function handleAdminError(err) {

@@ -60,10 +60,15 @@ async function buildLedger() {
     const issues = detectIssues(e, pay);
     const last = latest.get(String(e._id));
     const isCancelled = e.status === ENROLLMENT_STATUS.CANCELLED;
+    const origFee = e.original_fee && e.original_fee >= e.total_fee ? e.original_fee : e.total_fee;
+    const discountAmt = e.discount_amount || Math.max(0, origFee - e.total_fee);
     return {
       _id: e._id,
       student: e.student_id ? { full_name: e.student_id.full_name, phone: e.student_id.phone } : null,
       course: e.course_id ? { name: e.course_id.name, license_type: e.course_id.license_type } : null,
+      original_fee: origFee,
+      discount_code: e.discount_code || "",
+      discount_amount: isCancelled ? 0 : discountAmt,
       total_fee: e.total_fee,
       effective_fee: isCancelled ? 0 : e.total_fee,
       paid_amount: e.paid_amount,
@@ -95,6 +100,7 @@ async function getAuditSummary() {
     ]),
   ]);
   const totalFee = ledger.reduce((s, x) => s + x.effective_fee, 0);
+  const totalDiscount = ledger.reduce((s, x) => s + (x.discount_amount || 0), 0);
   const recorded = ledger.reduce((s, x) => s + x.paid_amount, 0);
   const receipts = ledger.reduce((s, x) => s + x.payments_sum, 0);
   const flagged = ledger.filter((x) => x.issues.length > 0);
@@ -106,6 +112,7 @@ async function getAuditSummary() {
   return {
     totalEnrollments: ledger.length,
     totalFee,
+    totalDiscount,
     recordedPaid: recorded,
     receiptsTotal: receipts,
     difference: recorded - receipts,

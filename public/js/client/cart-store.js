@@ -58,7 +58,7 @@ const Cart = {
     return false;
   },
 
-  // Khôi phục khóa học vừa bấm trước khi đăng nhập vào giỏ của Học viên
+  // Khôi phục khóa học vừa bấm trước khi đăng nhập vào hồ sơ đăng ký của Học viên
   consumePendingItem() {
     if (!this.isStudentLoggedIn()) return false;
     try {
@@ -67,7 +67,7 @@ const Cart = {
       sessionStorage.removeItem(this.PENDING_KEY);
       const parsed = JSON.parse(raw);
       if (parsed && parsed.course && parsed.course._id) {
-        return this.add(parsed.course);
+        return this.selectCourse(parsed.course);
       }
     } catch (e) {
       sessionStorage.removeItem(this.PENDING_KEY);
@@ -96,6 +96,24 @@ const Cart = {
     if (window.updateCartBadge) window.updateCartBadge();
   },
 
+  // Chọn khóa đăng ký chính (thay thế bản nháp cũ để mỗi lần đăng ký tập trung đúng 1 hạng bằng phù hợp thực tế)
+  selectCourse(course) {
+    if (!this.requireStudentAuth({ course, redirect: "cart.html", notice: "enroll_now" })) return false;
+    const item = {
+      _id: course._id,
+      name: course.name,
+      license_type: course.license_type,
+      original_fee: course.original_fee || 0,
+      tuition_fee: course.tuition_fee,
+      promo_label: course.promo_label || "",
+      theory_hours: course.theory_hours || 0,
+      practice_hours: course.practice_hours || 0,
+      start_date: course.start_date || null,
+    };
+    this.save([item]);
+    return true;
+  },
+
   add(course) {
     if (!this.requireStudentAuth({ course, notice: "add_cart" })) return false;
     const items = this.get();
@@ -104,7 +122,12 @@ const Cart = {
       _id: course._id,
       name: course.name,
       license_type: course.license_type,
+      original_fee: course.original_fee || 0,
       tuition_fee: course.tuition_fee,
+      promo_label: course.promo_label || "",
+      theory_hours: course.theory_hours || 0,
+      practice_hours: course.practice_hours || 0,
+      start_date: course.start_date || null,
     });
     this.save(items);
     return true;
