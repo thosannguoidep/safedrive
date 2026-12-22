@@ -41,9 +41,14 @@ const update = async (req, res) => {
     if (req.body.note !== undefined) {
       data.note = String(req.body.note).trim();
     }
-  } else if (data.plate_number) {
-    const dup = await Vehicle.findOne({ plate_number: data.plate_number, _id: { $ne: req.params.id } });
-    if (dup) return res.status(409).json({ message: "Biển số xe đã tồn tại" });
+  } else {
+    if ((data.plate_number !== undefined && !data.plate_number) || (data.type !== undefined && !data.type)) {
+      return res.status(400).json({ message: "Vui lòng nhập đầy đủ biển số và loại xe" });
+    }
+    if (data.plate_number) {
+      const dup = await Vehicle.findOne({ plate_number: data.plate_number, _id: { $ne: req.params.id } });
+      if (dup) return res.status(409).json({ message: "Biển số xe đã tồn tại" });
+    }
   }
   const vehicle = await Vehicle.findByIdAndUpdate(req.params.id, data, { new: true, runValidators: true });
   if (!vehicle) return res.status(404).json({ message: "Không tìm thấy xe" });

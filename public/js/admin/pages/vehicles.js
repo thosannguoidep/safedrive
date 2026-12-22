@@ -67,13 +67,21 @@ function openForm(v) {
     ? "Sửa xe tập lái"
     : "Thêm xe tập lái";
   document.getElementById("f-plate").value = v ? v.plate_number : "";
-  document.getElementById("f-type").value = v ? v.type : "Số sàn";
-  document.getElementById("f-license").value = v ? v.license_type : "B1";
+  document.getElementById("f-type").value = v ? v.type || "" : "";
+  const licenseSelect = document.getElementById("f-license");
+  const licVal = v && v.license_type ? String(v.license_type).trim().toUpperCase() : "B1";
+  if (![...licenseSelect.options].some((o) => o.value === licVal)) {
+    const opt = document.createElement("option");
+    opt.value = licVal;
+    opt.textContent = licVal;
+    licenseSelect.appendChild(opt);
+  }
+  licenseSelect.value = licVal;
   document.getElementById("f-status").value = v ? v.status : "available";
   document.getElementById("f-note").value = v ? v.note : "";
   document.getElementById("f-plate").disabled = !isAdmin;
   document.getElementById("f-type").disabled = !isAdmin;
-  document.getElementById("f-license").disabled = !isAdmin;
+  licenseSelect.disabled = !isAdmin;
   document.getElementById("form-error").textContent = "";
   openModal("modal");
 }
@@ -91,6 +99,14 @@ document.getElementById("save-btn").addEventListener("click", async () => {
   };
   if (isAdmin && !body.plate_number) {
     document.getElementById("form-error").textContent = "Vui lòng nhập biển số xe";
+    return;
+  }
+  if (isAdmin && !body.type) {
+    document.getElementById("form-error").textContent = "Vui lòng nhập tên / loại xe tập lái";
+    return;
+  }
+  if (isAdmin && !body.license_type) {
+    document.getElementById("form-error").textContent = "Vui lòng chọn hạng bằng";
     return;
   }
   try {

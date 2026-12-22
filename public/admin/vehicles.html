@@ -21,12 +21,21 @@
       <div class="modal" id="modal">
         <div class="modal-box">
           <h3 id="modal-title">Thêm xe tập lái</h3>
-          <div class="form-group"><label>Biển số *</label><input type="text" id="f-plate"></div>
+          <div class="form-group"><label>Biển số *</label><input type="text" id="f-plate" placeholder="VD: 15A-682.45"></div>
           <div class="form-row">
             <div class="form-group"><label>Loại xe *</label>
-              <select id="f-type"><option>Số sàn</option><option>Số tự động</option><option>Xe tải</option></select>
+              <input type="text" id="f-type" placeholder="VD: Toyota Vios MT 2024 (Số sàn)">
             </div>
-            <div class="form-group"><label>Hạng bằng</label><input type="text" id="f-license" value="B1"></div>
+            <div class="form-group"><label>Hạng bằng *</label>
+              <select id="f-license">
+                <option value="B1">B1 - Số tự động</option>
+                <option value="B2">B2 - Số sàn</option>
+                <option value="C">C - Xe tải</option>
+                <option value="D">D - Xe khách (Nâng hạng)</option>
+                <option value="E">E - Xe khách trên 30 chỗ</option>
+                <option value="FC">FC - Xe đầu kéo</option>
+              </select>
+            </div>
           </div>
           <div class="form-group"><label>Tình trạng</label>
             <select id="f-status">
