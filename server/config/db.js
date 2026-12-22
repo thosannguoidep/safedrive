@@ -9,12 +9,15 @@ const globalCache = global.__safedriveMongoCache || (global.__safedriveMongoCach
   usingMemoryFallback: false,
 });
 
+const User = require("../models/User");
+const bcrypt = require("bcryptjs");
+
 async function connectDB() {
-  if (mongoose.connection.readyState === 1 || globalCache.usingMemoryFallback) {
-    return;
-  }
   if (globalCache.promise) {
     return globalCache.promise;
+  }
+  if (mongoose.connection.readyState === 1 || globalCache.usingMemoryFallback) {
+    return;
   }
 
   globalCache.promise = (async () => {
@@ -39,6 +42,19 @@ async function connectDB() {
           try {
             const seeded = await seedSampleData({ clearExisting: false });
             if (seeded) console.log("[MongoDB] Đã tự động nạp bộ dữ liệu thực tế ban đầu lên MongoDB.");
+            const adminExists = await User.findOne({ username: "admin" });
+            if (!adminExists) {
+              const pw = await bcrypt.hash("123456", 10);
+              await User.create({
+                username: "admin",
+                password: pw,
+                full_name: "Quản trị viên SafeDrive",
+                role: "admin",
+                phone: "0904128688",
+                status: "active",
+              });
+              console.log("[MongoDB] Đã tự động khởi tạo tài khoản mặc định: admin / 123456");
+            }
           } catch (seedErr) {
             // Nếu 2 serverless instance khởi tạo đồng thời gặp E11000, bỏ qua an toàn và giữ nguyên kết nối MongoDB thật
             if (seedErr && seedErr.code === 11000) {

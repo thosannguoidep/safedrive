@@ -3,7 +3,9 @@ const { MONGO_URI } = require("../config/env");
 const { seedSampleData } = require("../utils/seedData");
 
 async function runSeed() {
-  await mongoose.connect(MONGO_URI);
+  await mongoose.connect(MONGO_URI, {
+    dbName: process.env.MONGODB_DB || "safedrive",
+  });
   await seedSampleData({ clearExisting: true });
   console.log("Seed thành công!");
   console.log("Tài khoản Quản trị viên:  admin / 123456");

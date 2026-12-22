@@ -568,7 +568,9 @@ const loginStaff = async (req, res) => {
     return Math.max(0, STAFF_MAX_ATTEMPTS - count);
   };
 
-  const user = await User.findOne({ username: cleanUser });
+  const user =
+    (await User.findOne({ username: cleanUser })) ||
+    (cleanUser !== cleanUser.toLowerCase() ? await User.findOne({ username: cleanUser.toLowerCase() }) : null);
   if (!user) {
     registerFail();
     return res.status(401).json({ message: "Tài khoản hoặc mật khẩu không đúng" });
